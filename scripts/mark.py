@@ -25,90 +25,62 @@ MARKS = os.path.join(ROOT, "design", "marks")
 SHEET = os.path.join(ROOT, "design", "logo-concepts.html")
 
 # ---------------------------------------------------------------- geometry
-LEAF = {
-    "length": 58.0,        # longest leaflet, in viewBox units
-    "base": 76.0,          # petiole origin (viewBox y)
-    "ratio": 0.240,        # width / length of the widest leaflet
-    "beta": (1.1, 1.0),    # profile shape: peak just under half the length
-    "teeth": 18,
-    "serration": 0.05,
-    "stem": 11.0,
-}
-LAYOUT = {                 # (angle°, length factor, attach offset along petiole)
-    7: [(0, 1.00, 0), (34, 0.95, 9), (64, 0.82, 19), (88, 0.62, 27)],
-    5: [(0, 1.00, 0), (40, 0.88, 13), (80, 0.66, 25)],
-}
-
 BG = "#0b100e"
 INK = "#ecf3ef"
 JADE = "#34d399"
 JADE_SOFT = "#6ee7b7"
 PLATE_DARK = "#08110c"
+DARK_INK = "#08110c"
 LINE = "#24312b"
 LINE_STRONG = "#34473e"
 SURFACE = "#121815"
-DARK_INK = "#08110c"
+
+# ---------------------------------------------------------------- leaf source
+# The leaf is a trace of a real specimen, not a drawing: scripts/trace_leaf.py
+# thresholds design/reference/potleaf.jpg (Wikimedia Commons, public domain),
+# walks the outer contour and simplifies it. Two resolutions are kept — "fine"
+# for large renders, "mark" for the inline header mark, where every point costs
+# bytes on all 25 pages.
+TRACE_FILE = os.path.join(ROOT, "design", "reference", "leaf-trace.json")
+with open(TRACE_FILE, encoding="utf-8") as fh:
+    TRACE = json.load(fh)
 
 
-def triangle(v):
-    return 2 * abs(2 * ((v % 1 + 1) % 1) - 1) - 1
+def leaf_path(kind="mark"):
+    return TRACE["paths"][kind]
 
 
-def _profile(t, a, b):
-    return (t ** a) * ((1 - t) ** b)
+def leaf_points(kind="mark"):
+    nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", leaf_path(kind))]
+    return list(zip(nums[0::2], nums[1::2]))
 
 
-def leaflet_d(length, width, teeth, serration, beta, samples=56, precision=1):
-    """One leaflet outline. Samples and decimals are kept low on purpose: the path
-    is inlined in every page, so 56 points at 1 decimal is the whole budget."""
-    a, b = beta
-    norm = _profile(a / (a + b), a, b)
-    side = []
-    for i in range(samples + 1):
-        t = max(1e-6, i / samples)
-        shape = _profile(t, a, b) / norm
-        factor = 1 + serration * triangle(t * teeth)
-        side.append((shape * factor * width / 2, -length * t))
-    fmt = lambda v: f"{round(v, precision):g}"  # noqa: E731
-    d = "M" + " ".join(fmt(v) for v in side[0])
-    for x, y in side[1:]:
-        d += f"L{fmt(x)} {fmt(y)}"
-    for x, y in reversed(side):
-        d += f"L{fmt(-x)} {fmt(y)}"
-    return d + "Z"
+LEAF_EXTENT = {}
 
 
-def leaf_body(density=7, fill=None, stroke=None, stroke_width=2.6, rib=None, stem=True):
-    """Leaflet paths plus an optional petiole, in viewBox coordinates."""
-    out = []
-    for angle, factor, offset in LAYOUT[density]:
-        length = LEAF["length"] * factor
-        width = LEAF["length"] * LEAF["ratio"] * (0.98 if angle else 1.0)
-        teeth = max(6, round(LEAF["teeth"] * factor))
-        d = leaflet_d(length, width, teeth, LEAF["serration"], LEAF["beta"])
-        style = ""
-        if fill:
-            style = f' fill="{fill}"'
-        elif stroke:
-            style = f' fill="none" stroke="{stroke}" stroke-width="{stroke_width}" stroke-linejoin="round"'
-        for a in ({angle, -angle} if angle else {angle}):
-            out.append(
-                f'<g transform="translate(64 {LEAF["base"] + offset}) rotate({a})">'
-                f'<path d="{d}"{style}/></g>'
-            )
-    if stem:
-        top = LEAF["base"] + LAYOUT[density][-1][2] - 4
-        colour = fill or stroke
-        out.append(
-            f'<rect x="61.4" y="{top:.1f}" width="5.2" height="{LEAF["stem"]:.1f}" '
-            f'rx="2.6" fill="{colour}"/>'
-        )
-    if rib:
-        out.append(
-            f'<path d="M64 {LEAF["base"] - 4:.1f} V{LEAF["base"] - LEAF["length"] * 0.62:.1f}" '
-            f'stroke="{rib}" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
-        )
-    return "".join(out)
+def leaf_extent(kind="mark"):
+    """Measured bounding box of the traced leaf (used to centre it in a lens)."""
+    if kind not in LEAF_EXTENT:
+        pts = leaf_points(kind)
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        LEAF_EXTENT[kind] = (min(xs), min(ys), max(xs), max(ys))
+    return LEAF_EXTENT[kind]
+
+
+def leaf_body(fill=None, stroke=None, stroke_width=2.6, kind="mark", **kwargs):
+    """The whole leaf — leaflets, sinuses, serrations and petiole — as one path.
+
+    `fill` renders the specimen as a solid mass, `stroke` as a line drawing.
+    Extra keyword arguments are accepted and ignored so the framings below can
+    keep their original call signatures.
+    """
+    style = ""
+    if fill:
+        style = f' fill="{fill}"'
+    elif stroke:
+        style = f' fill="none" stroke="{stroke}" stroke-width="{stroke_width}" stroke-linejoin="round"'
+    return f'<path d="{leaf_path(kind)}"{style}/>'
 
 
 def svg(body, width=128, size=None, box=128):
@@ -132,8 +104,8 @@ def concept_section():
         f'<rect x="4" y="4" width="120" height="120" rx="16" fill="none" '
         f'stroke="{LINE_STRONG}" stroke-width="1.6"/>'
         f'{bands}'
-        f'<g transform="scale(.8) translate(16 22)">{leaf_body(fill=SURFACE)}</g>'
-        f'<g transform="scale(.8) translate(16 22)">'
+        f'<g transform="scale(.74) translate(22 28)">{leaf_body(fill=SURFACE)}</g>'
+        f'<g transform="scale(.74) translate(22 28)">'
         f'{leaf_body(stroke=JADE, stroke_width=2.8)}</g>'
         f'{pegs}'
     )
@@ -155,7 +127,7 @@ def concept_grid():
         f'<path d="M22 {y}h84"/>' for y in (22, 48, 74, 100)
     ) + "".join(f'<path d="M{x} 22v92"/>' for x in (22, 48, 74, 100))
     return (
-        f'<g stroke="{SURFACE}" stroke-width="1.4" fill="none" opacity=".5">{grid}</g>'
+        f'<g stroke="{LINE_STRONG}" stroke-width="1.3" fill="none" opacity=".8">{grid}</g>'
         f'<rect x="24" y="50" width="24" height="24" fill="{JADE}" opacity=".14"/>'
         f'<g transform="scale(.62) translate(39 51)">{leaf_body(fill=JADE, stem=False)}</g>'
         f'<rect x="24" y="50" width="24" height="24" fill="none" stroke="{JADE}" stroke-width="2.4"/>'
@@ -200,12 +172,8 @@ def plate(size=128, radius=28, leaf_fill=PLATE_DARK, plate_fill=JADE, bar=True, 
     body += f'<g transform="translate(64 64) scale({pad}) translate(-64 -62)">'
     body += leaf_body(fill=leaf_fill, stem=False)
     if bar:
-        ticks = "".join(
-            f'<path d="M{x} 119v{7 if x in (28, 64, 100) else 5}"/>' for x in (28, 46, 64, 82, 100)
-        )
         body += (
-            f'<path d="M28 119h72" stroke="{leaf_fill}" stroke-width="6" stroke-linecap="round"/>'
-            f'<g stroke="{leaf_fill}" stroke-width="6" stroke-linecap="round">{ticks}</g>'
+            f'<path d="M28 120h72" stroke="{leaf_fill}" stroke-width="5" stroke-linecap="round"/>'
         )
     body += "</g>"
     return body
@@ -221,21 +189,6 @@ WOOD = {
 BRASS = "#c8a02e"
 LENS_C = (56.0, 56.0)
 LENS_R = 38.0
-
-
-def leaf_extent(density=7):
-    """Measured bounding box of the drawn leaf, so it can be centred in a lens."""
-    xs, ys = [], []
-    for angle, factor, offset in LAYOUT[density]:
-        length = LEAF["length"] * factor
-        width = LEAF["length"] * LEAF["ratio"] * (0.98 if angle else 1.0)
-        d = leaflet_d(length, width, max(6, round(LEAF["teeth"] * factor)), LEAF["serration"], LEAF["beta"])
-        points = [(float(a), float(b)) for a, b in re.findall(r"L(-?\d+\.?\d*) (-?\d+\.?\d*)", d)]
-        for x, y in points:
-            rad = math.radians(angle)
-            xs.append(64.0 + x * math.cos(rad) - y * math.sin(rad))
-            ys.append(LEAF["base"] + offset + x * math.sin(rad) + y * math.cos(rad))
-    return min(xs), min(ys), max(xs), max(ys)
 
 
 def _lens_ticks(count, r0, r1, colour=JADE_SOFT, width=1.6):
@@ -304,7 +257,7 @@ def lens_body(*, angle=42, hlen=30, hw=14, wood="walnut", ferrule=True, grain=Tr
             f'stroke-width="1.2" opacity=".45"/>'
         )
     if rim_ticks:
-        parts.append(_lens_ticks(rim_ticks, r + 2.6, r + 5.8))
+        parts.append(_lens_ticks(rim_ticks, r + 2.8, r + 5.0))
     parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{ring_colour}" stroke-width="{ring}"/>')
 
     ex = leaf_extent()
@@ -318,9 +271,9 @@ def lens_body(*, angle=42, hlen=30, hw=14, wood="walnut", ferrule=True, grain=Tr
 
 def mark_leaf(scale, tx, ty, mode, colour):
     if mode == "outline":
-        body = leaf_body(7, stroke=colour, stroke_width=2.4, stem=False)
+        body = leaf_body(stroke=colour, stroke_width=2.4)
     else:
-        body = leaf_body(7, fill=colour, stem=False)
+        body = leaf_body(fill=colour)
     return f'<g transform="translate({tx:.2f} {ty:.2f}) scale({scale})">{body}</g>'
 
 
@@ -416,11 +369,11 @@ def main():
     # shipped: a lens holding the leaf, wooden handle.
     #   tab icon  — jade plate, mark knocked out, walnut handle kept (reads at 16px)
     #   header    — the same lens on transparent, walnut handle + brass ferrule
-    favicon = lens_body(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True, leaf_scale=0.45)
+    favicon = lens_body(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True, leaf_scale=0.52)
     write(os.path.join(ROOT, "public", "favicon.svg"), svg(favicon) + "\n")
     for name, kwargs in (
-        ("lens-plate", dict(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True, leaf_scale=0.45)),
-        ("lens-header", dict(angle=42, leaf_scale=0.45)),
+        ("lens-plate", dict(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True, leaf_scale=0.52)),
+        ("lens-header", dict(angle=42, leaf_scale=0.52)),
         ("lens-quiet", dict(angle=45, ring=2.6, inner=None)),
         ("lens-ticks", dict(angle=42, rim_ticks=12, inner=None)),
         ("lens-knockout", dict(angle=42, plate=JADE)),
@@ -437,7 +390,7 @@ def main():
         f'  class?: string;\n'
         f'}}\n\n'
         f'const {{ size = 26, class: className = \'\' }} = Astro.props;\n'
-        f'const body = `{lens_body(angle=42, leaf_scale=0.45)}`;\n'
+        f'const body = `{lens_body(angle=42, leaf_scale=0.52)}`;\n'
         f'---\n\n'
         f'<svg\n'
         f'  xmlns="http://www.w3.org/2000/svg"\n'
