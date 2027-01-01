@@ -81,9 +81,15 @@ const hasTerpenes = profiles.length > 0;
       const detail = (event as CustomEvent<SelectDetail>).detail;
       if (!detail?.id) return;
 
+      let chartShown = false;
       root.querySelectorAll<HTMLElement>('[data-profile]').forEach((el) => {
-        el.hidden = el.dataset.profile !== detail.id;
+        const match = el.dataset.profile === detail.id;
+        el.hidden = !match;
+        if (match) chartShown = true;
       });
+
+      const missing = root.querySelector<HTMLElement>('[data-terp-empty]');
+      if (missing) missing.hidden = chartShown;
 
       root.querySelectorAll<SVGGElement>('[data-marker]').forEach((el) => {
         el.classList.toggle('is-active', el.dataset.marker === detail.id);
@@ -97,7 +103,11 @@ const hasTerpenes = profiles.length > 0;
       });
 
       const caption = root.querySelector<HTMLElement>('[data-terp-caption]');
-      if (caption) caption.textContent = `${detail.node.name} · representative profile`;
+      if (caption) {
+        caption.textContent = chartShown
+          ? `${detail.node.name} · representative profile`
+          : `${detail.node.name} · no published panel`;
+      }
     });
   });
 </script>

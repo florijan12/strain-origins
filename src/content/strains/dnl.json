@@ -1,0 +1,85 @@
+{
+  "name": "DNL",
+  "aliases": [
+    "Diesel Northern Lights (expanded variously)",
+    "DNL line"
+  ],
+  "type": "hybrid",
+  "era": "Early 1990s — named in East Coast Diesel accounts",
+  "breederName": "Unrecorded — a name from the Diesel accounts, not a released strain",
+  "originRegion": {
+    "label": "Named in New York Diesel accounts",
+    "country": "United States",
+    "region": "New York",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "note": "DNL has no growing region of its own: it is a line name that appears only inside the Sour Diesel story."
+  },
+  "summary": "DNL is the least documented node on this site and it is published anyway, because leaving it out would make Sour Diesel look settled. The name appears in the SeedFinder genealogy as the second stage of the Diesel story — written there as (RFK Skunk × Hawaiian) × Northern Lights — and in High Times' 2016 account as the plant whose stray pollen hit a Chem 91 female. Other sources expand the same three letters differently, and no breeder has ever released it.",
+  "lineageStatus": "unknown",
+  "lineageNote": "Not a cultivar you can buy or grow under this name; it is a reconstruction of a plant that existed in one room. No parents are modelled because no account agrees on them, and no terpene panel is published because none exists.",
+  "parents": [],
+  "parentEvidence": [
+    {
+      "parent": "(RFK Skunk × Hawaiian) × Northern Lights",
+      "claim": "SeedFinder's genealogy writes DNL as this cross, placing it one generation behind Sour Diesel.",
+      "source": "SeedFinder"
+    },
+    {
+      "parent": "Unnamed Skunk-family or Northern Lights-family line",
+      "claim": "The Ember Trees atlas records the name but notes its own makeup is described differently by different sources.",
+      "source": "Ember Trees"
+    },
+    {
+      "parent": "Stray-pollen donor",
+      "claim": "High Times (2016) reports a hermaphrodite DNL pollinating the Chem 91 female that produced the seed line later called Sour Diesel.",
+      "source": "High Times, via sourdiesel.com"
+    }
+  ],
+  "terpenes": [],
+  "terpeneNote": "No lab panel or aroma description for DNL exists in public sources, so this entry publishes none. An empty profile here is information: it means the record is missing, not that the plant was bland.",
+  "effects": [],
+  "flavors": [],
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Sour Diesel",
+      "breederName": "Unrecorded — New York, 1990s",
+      "cross": "Chemdawg '91 × DNL (SeedFinder account)",
+      "seedType": "Clone only",
+      "note": "The line DNL is named in, and the reason this node exists at all.",
+      "listingUrl": "https://www.leafly.com/strains/sour-diesel"
+    },
+    {
+      "name": "Super Skunk",
+      "breederName": "Sensi Seeds",
+      "cross": "Skunk #1 × Afghani",
+      "seedType": "Regular / feminised",
+      "note": "The parent most catalogue pedigrees name instead of DNL — the simpler shorthand for the same disputed pollination.",
+      "listingUrl": "https://www.leafly.com/strains/super-skunk"
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is DNL a real strain I can buy?",
+      "answer": "No. DNL is a line name inside the Sour Diesel origin accounts; it was never released, and sources expand the letters differently. It is modelled here so the Sour Diesel graph shows where the uncertainty sits."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sour Diesel genetics: parent accounts side by side",
+      "url": "https://sourdiesel.com/genetics/",
+      "publisher": "sourdiesel.com"
+    },
+    {
+      "title": "Sour Diesel cultivar record",
+      "url": "https://www.embertrees.com/genetics/cultivars/sour-diesel",
+      "publisher": "Ember Trees"
+    },
+    {
+      "title": "Sour Diesel — lineage and hybrids",
+      "url": "https://en.seedfinder.eu/strain-info/Sour_Diesel/Unknown_or_Legendary/",
+      "publisher": "SeedFinder"
+    }
+  ]
+}

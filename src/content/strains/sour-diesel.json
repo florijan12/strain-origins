@@ -1,0 +1,192 @@
+{
+  "name": "Sour Diesel",
+  "aliases": [
+    "Sour D",
+    "The Diesel",
+    "Sour Deez",
+    "East Coast Sour Diesel",
+    "ECSD",
+    "AJ's Sour Diesel"
+  ],
+  "type": "sativa-dominant",
+  "era": "Late 1994 — upstate New York and New York City",
+  "breederName": "Unrecorded — AJ, Mandelbrot and The Weasel circle",
+  "originArticle": "the-diesel-line",
+  "originRegion": {
+    "label": "Upstate New York → New York City",
+    "country": "United States",
+    "region": "New York",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "note": "Upstate cuttings grown in Staten Island and Manhattan rooms; the name was a selling label before it was a pedigree."
+  },
+  "summary": "Sour Diesel is the other half of the Chemdawg story: a New York plant, first documented in late 1994, with one documented parent (Chemdog '91) and no agreement on the other. Catalogue entries compress it to Chem 91 × Super Skunk; the detailed East Coast accounts describe a stray pollination in a room full of Amsterdam stock, and SeedFinder models it as two generations. What everyone agrees on is the plant: an aggressive, lanky sativa with a fuel-and-citrus reek that reshaped both American and European breeding.",
+  "lineageStatus": "disputed",
+  "lineageNote": "The graph below draws the two-stage account — Chemdawg '91 and DNL — because it is the version that names a mechanism. The simpler Chem 91 × Super Skunk shorthand is equally unverified and appears in the provenance table instead.",
+  "parents": [
+    "chemdawg",
+    "dnl"
+  ],
+  "parentEvidence": [
+    {
+      "parent": "chemdawg",
+      "claim": "The one parent nearly every account agrees on, in some generation: Chemdog's '91 line, spread as cuttings from 1991.",
+      "source": "Ember Trees; Leafly; SeedFinder"
+    },
+    {
+      "parent": "super-skunk",
+      "claim": "Catalogue consensus: Chemdawg 91 × Super Skunk, printed by Leafly, Weedmaps, DNA Genetics and most seed resellers.",
+      "source": "Leafly; Weedmaps"
+    },
+    {
+      "parent": "dnl",
+      "claim": "SeedFinder's genealogy separates the story into Original Diesel (Chemdawg × Mass Super Skunk / Sensi Northern Lights) crossed with DNL, itself (RFK Skunk × Hawaiian) × Northern Lights.",
+      "source": "SeedFinder"
+    },
+    {
+      "parent": "dnl (stray pollen)",
+      "claim": "High Times (2016) reports a hermaphrodite DNL pollinating the Chem 91 female that produced the seeds the line came from.",
+      "source": "High Times, via sourdiesel.com"
+    },
+    {
+      "parent": "Sensi Amsterdam stock",
+      "claim": "AJ's own 2023 account: a Chem 91 female seeded in a room holding Northern Lights #5, Hawaiian Indica and Super Skunk from Sensi; grown out in 1994 as Diesel #1 and #2, with a 1995–96 stray seed becoming the plant later called Sour Diesel.",
+      "source": "Leaf Nation interview, via sourdiesel.com"
+    },
+    {
+      "parent": "The name itself",
+      "claim": "Top Dawg Seeds told High Times that 'Diesel' began as a sales name for the Chem 91 cut, not for a cross — which is why old references to 'Diesel' and 'Sour Diesel' are not always the same plant.",
+      "source": "High Times, via sourdiesel.com"
+    }
+  ],
+  "terpenes": [
+    {
+      "name": "Caryophyllene",
+      "pct": 0.52,
+      "aromaNote": "fuel, black pepper",
+      "role": "dominant"
+    },
+    {
+      "name": "Myrcene",
+      "pct": 0.44,
+      "aromaNote": "resin, herbal",
+      "role": "dominant"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.33,
+      "aromaNote": "lemon peel",
+      "role": "supporting"
+    },
+    {
+      "name": "Terpinolene",
+      "pct": 0.12,
+      "aromaNote": "solvent, floral",
+      "role": "trace"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.09,
+      "aromaNote": "pine",
+      "role": "trace"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.06,
+      "aromaNote": "floral",
+      "role": "trace"
+    }
+  ],
+  "terpeneNote": "Representative profile assembled from published lab summaries across many cuts sold as Sour Diesel. The 'sour' is caryophyllene and limonene over resin, not an acid — and cut-to-cut variation is larger here than on most named strains.",
+  "effects": [
+    "Energetic",
+    "Euphoric",
+    "Creative",
+    "Uplifted",
+    "Talkative"
+  ],
+  "flavors": [
+    "Diesel",
+    "Citrus",
+    "Skunk",
+    "Pepper"
+  ],
+  "thc": {
+    "min": 20,
+    "max": 26
+  },
+  "cbd": {
+    "min": 0,
+    "max": 0.2
+  },
+  "floweringDays": {
+    "min": 70,
+    "max": 84
+  },
+  "difficulty": "advanced",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Sour Diesel IBL",
+      "breederName": "Reservoir Seeds (Rezdog)",
+      "cross": "East Coast Sour Diesel worked into an inbred line (2007 release)",
+      "seedType": "Regular",
+      "note": "The release that turned this clone into seed — and the ancestor of most European Sour Diesel lines.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Sour_Diesel_IBL/Reservoir_Seeds/"
+    },
+    {
+      "name": "Double Sour Diesel",
+      "breederName": "Reservoir Seeds (Rezdog)",
+      "cross": "Sour Diesel × Sour Diesel (inbred line work)",
+      "seedType": "Regular",
+      "note": "Rez's second-generation Sour work; extremely scarce in original packs.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Double_Sour_Diesel/Reservoir_Seeds/"
+    },
+    {
+      "name": "Super Skunk",
+      "breederName": "Sensi Seeds",
+      "cross": "Skunk #1 × Afghani",
+      "seedType": "Regular / feminised",
+      "note": "The parent the short-form pedigree names instead of DNL.",
+      "listingUrl": "https://www.leafly.com/strains/super-skunk"
+    }
+  ],
+  "faq": [
+    {
+      "question": "What are Sour Diesel's parents?",
+      "answer": "Chemdog '91 is the one parent nearly every source names. The second is disputed: most databases say Super Skunk, the detailed East Coast accounts describe a stray pollination in a room of Sensi Amsterdam stock, and SeedFinder models a two-stage cross ending in DNL."
+    },
+    {
+      "question": "Is NYC Diesel the same as Sour Diesel?",
+      "answer": "No. NYC Diesel is a seed hybrid sold by Soma Seeds in Amsterdam. It shares the name 'Diesel' and was used as an outcross in one Sour Diesel seed line, but it is a different plant from the New York clone."
+    },
+    {
+      "question": "Is Sour Diesel a sativa?",
+      "answer": "It is sold as sativa-dominant and behaves that way — long flowering, aggressive stretch, a cerebral high. The label describes the plant's habit, not a genome: this is a hybrid of Chemdawg's line and disputed East Coast stock, and peer-reviewed work has shown indica/sativa labels are not genetically meaningful."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sour Diesel cultivar record: accounts, evidence grades and first documentation",
+      "url": "https://www.embertrees.com/genetics/cultivars/sour-diesel",
+      "publisher": "Ember Trees",
+      "note": "Lists eight competing parentage accounts and dates the first documentation to late 1994; credits AJ, Mandelbrot and The Weasel."
+    },
+    {
+      "title": "Sour Diesel genetics: parent accounts side by side",
+      "url": "https://sourdiesel.com/genetics/",
+      "publisher": "sourdiesel.com",
+      "note": "Collects Leafly, Weedmaps, High Times, Barney's Farm, AllBud, SeedFinder and AJ's Leaf Nation interview into one table."
+    },
+    {
+      "title": "Sour Diesel strain profile",
+      "url": "https://www.leafly.com/strains/sour-diesel",
+      "publisher": "Leafly"
+    },
+    {
+      "title": "Sour Diesel — lineage and hybrids",
+      "url": "https://en.seedfinder.eu/strain-info/Sour_Diesel/Unknown_or_Legendary/",
+      "publisher": "SeedFinder"
+    }
+  ]
+}

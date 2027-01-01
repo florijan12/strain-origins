@@ -25,6 +25,11 @@ const pctLabel = (pct: number) => `${pct.toFixed(2)}%`;
     </span>
   </div>
 
+  <p class="tch-missing" data-terp-empty hidden>
+    No terpene panel is published for this entry. On this site an empty profile means the record is missing,
+    not that the plant was mild.
+  </p>
+
   {profiles.map((profile) => {
     const max = Math.max(0.01, ...profile.terpenes.map((t) => t.pct));
     return (
@@ -117,6 +122,15 @@ const pctLabel = (pct: number) => `${pct.toFixed(2)}%`;
     font-size: 0.68rem;
     color: var(--text-muted);
     padding-left: 0;
+  }
+  .tch-missing {
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
   }
   .tch-note {
     margin: 0.8rem 0 0;

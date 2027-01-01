@@ -16,7 +16,7 @@
     "lon": -120.0324,
     "note": "The most-repeated version places the seed at a 1991 Grateful Dead show; the plant was later shared as cuttings."
   },
-  "summary": "Chemdawg '91 is the most-cited ancestor in modern American cannabis and the least documented: a single bagseed, popped in 1991, whose cuttings travelled by clone rather than by seed. It is the parent the OG Kush story reaches for, the mother line behind Sour Diesel, and a chemical, diesel-and-pepper terpene reference in its own right.",
+  "summary": "Chemdawg '91 is the most-cited ancestor in modern American cannabis and the least documented: a single bagseed, popped in 1991, whose cuttings travelled by clone rather than by seed. It is the parent the OG Kush story reaches for and the one line Sour Diesel's origin accounts keep returning to — two famous children, two stray pollinations, and no paperwork for either.",
   "lineageStatus": "unknown",
   "lineageNote": "No verified parentage. Everything upstream of this node is oral history.",
   "parents": [],
@@ -83,6 +83,22 @@
   "difficulty": "moderate",
   "photos": [],
   "relatedSeeds": [
+    {
+      "name": "Sour Diesel",
+      "breederName": "Unrecorded — New York, 1990s",
+      "cross": "Chemdawg '91 × DNL (SeedFinder account)",
+      "seedType": "Clone only",
+      "note": "The other famous claim on this line: the New York plant every East Coast account traces to a Chem 91 pollination.",
+      "listingUrl": "https://www.leafly.com/strains/sour-diesel"
+    },
+    {
+      "name": "Sour Diesel IBL",
+      "breederName": "Reservoir Seeds (Rezdog)",
+      "cross": "East Coast Sour Diesel worked into an inbred line (2007 release)",
+      "seedType": "Regular",
+      "note": "Where the Chem 91 line and the Diesel line met again, in seed form.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Sour_Diesel_IBL/Reservoir_Seeds/"
+    },
     {
       "name": "OG Kush",
       "breederName": "Clone only — Florida / Los Angeles",

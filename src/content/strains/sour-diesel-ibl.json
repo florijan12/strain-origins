@@ -1,0 +1,126 @@
+{
+  "name": "Sour Diesel IBL",
+  "aliases": [
+    "Sour Diesel IBL (Rez)",
+    "Rez's Sour Diesel",
+    "Sour Diesel v3 / final inbred generation"
+  ],
+  "type": "sativa-dominant",
+  "era": "2007 release — Reservoir Seeds inbred line",
+  "breederName": "Reservoir Seeds (Rezdog)",
+  "breeder": "rez-seeds",
+  "originArticle": "the-diesel-line",
+  "originRegion": {
+    "label": "East Coast Sour Diesel line — breeder location not published",
+    "country": "United States",
+    "region": "New York lineage, sold by auction",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "note": "The genetics are a New York clone's. Reservoir Seeds released through Seedbay auctions rather than shops and never published a breeding location, so the marker points at the line's home, not at a garden."
+  },
+  "summary": "Sour Diesel IBL is the release that made a clone-only legend growable from seed. Reservoir Seeds took the East Coast Sour Diesel cut, outcrossed it for diversity and then inbred it across several generations — v2.5, v3, and the 2007 IBL — until the line threw plants that mirrored the parent cut's vigour, stretch and fuel reek. Original packs are effectively gone, and the line is the ancestry behind a large share of European Sour Diesel breeding.",
+  "lineageStatus": "reported",
+  "lineageNote": "The IBL is bred from the East Coast Sour Diesel cut; the intermediate generations are documented in grower records rather than by a breeder's pedigree sheet, which is why the path from the clone to this entry is marked unverified.",
+  "parents": [
+    "sour-diesel"
+  ],
+  "parentEvidence": [
+    {
+      "parent": "sour-diesel",
+      "claim": "The project exists because the East Coast Sour Diesel cut could not be bought: Rezdog worked the clone into seed form over multiple generations, culminating in the 2007 IBL release.",
+      "source": "LogMyGrow / ICMag history"
+    },
+    {
+      "parent": "Soma's NYC Diesel (outcross)",
+      "claim": "The first step in the project was crossing the ECSD cut with Soma's NYC Diesel to inject diversity before inbreeding; grower databases list the IBL cross as Sour Diesel × Double Sour Diesel.",
+      "source": "LogMyGrow"
+    },
+    {
+      "parent": "Double Sour Diesel (in-line cross)",
+      "claim": "SeedFinder's Reservoir Seeds catalogue lists the IBL alongside Double Sour Diesel, DSD v2, Alpha Diesel, Basic Diesel and the Chemdog D inbred line.",
+      "source": "SeedFinder"
+    }
+  ],
+  "terpenes": [],
+  "terpeneNote": "An inbred line is a population, not one plant: phenotypes range from lemon-diesel to sharp chemical, so no single panel represents it. Expect the parent cut's caryophyllene-and-limonene character with real variation between packs.",
+  "effects": [
+    "Energetic",
+    "Euphoric",
+    "Creative",
+    "Focused"
+  ],
+  "flavors": [
+    "Diesel",
+    "Lemon",
+    "Skunk",
+    "Chemical"
+  ],
+  "thc": {
+    "min": 18,
+    "max": 25
+  },
+  "floweringDays": {
+    "min": 70,
+    "max": 90
+  },
+  "difficulty": "advanced",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Sour Diesel",
+      "breederName": "Clone only — New York, 1990s",
+      "cross": "Chemdawg '91 × DNL (SeedFinder account)",
+      "seedType": "Clone only",
+      "note": "The cut this line was built from; the reference point every IBL phenotype is judged against.",
+      "listingUrl": "https://www.leafly.com/strains/sour-diesel"
+    },
+    {
+      "name": "Double Sour Diesel",
+      "breederName": "Reservoir Seeds (Rezdog)",
+      "cross": "Sour Diesel × Sour Diesel (inbred line work)",
+      "seedType": "Regular",
+      "note": "The sibling release in the same project, and an ingredient in the IBL's own listing.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Double_Sour_Diesel/Reservoir_Seeds/"
+    },
+    {
+      "name": "Chemdog D IBL",
+      "breederName": "Reservoir Seeds (Rezdog)",
+      "cross": "Chemdog D worked into an inbred line",
+      "seedType": "Regular",
+      "note": "The other inbred line from the same breeder, working the Chem side of the same family.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Chemdog_D_IBL/Reservoir_Seeds/"
+    }
+  ],
+  "faq": [
+    {
+      "question": "What does IBL mean?",
+      "answer": "Inbred line: a population inbred over repeated generations so that traits — finish time, structure, aroma — come out consistent in the seed rather than in one lucky plant. Rezdog's project ran through v2.5 and v3 before the 2007 IBL release."
+    },
+    {
+      "question": "Is Sour Diesel IBL the same plant as the East Coast Sour Diesel clone?",
+      "answer": "No. It is the clone's traits captured in seed form, which means variation: growers hunting IBL packs found plants close to the cut, not copies of it. The Riri cut is a documented example of a keeper selected out of an IBL pack."
+    },
+    {
+      "question": "Where did the seed line end up?",
+      "answer": "Original packs sold by auction in small drops and are effectively unavailable now. Its influence persists mainly through European breeders and collectors who worked stock from those generations."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sour Diesel IBL by Reservoir Seeds — breed history and grow notes",
+      "url": "https://logmygrow.com/learn/strain/sour-diesel-ibl-reservoir-seeds",
+      "publisher": "LogMyGrow",
+      "note": "Account of the project: ECSD outcrossed for diversity, inbred across v2.5 / v3 to the 2007 IBL release."
+    },
+    {
+      "title": "Sour Diesel IBL — Reservoir Seeds",
+      "url": "https://en.seedfinder.eu/strain-info/Sour_Diesel_IBL/Reservoir_Seeds/",
+      "publisher": "SeedFinder"
+    },
+    {
+      "title": "Sour Diesel cultivar record",
+      "url": "https://www.embertrees.com/genetics/cultivars/sour-diesel",
+      "publisher": "Ember Trees"
+    }
+  ]
+}

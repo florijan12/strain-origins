@@ -1,0 +1,161 @@
+{
+  "name": "Riri Diesel (Riri cut)",
+  "aliases": [
+    "Riri cut",
+    "Riri Sour D",
+    "Sour Diesel (Riri)"
+  ],
+  "type": "sativa-dominant",
+  "era": "c. 2006–2007 — selected in Toulouse, France",
+  "breederName": "Riri — phenotype selection from Reservoir Seeds stock",
+  "originArticle": "the-diesel-line",
+  "originRegion": {
+    "label": "Toulouse, France — selected from Reservoir Seeds stock",
+    "country": "France",
+    "region": "Toulouse",
+    "lat": 43.6047,
+    "lon": 1.4442,
+    "note": "A European cut of an American line: the pack came from a Seedbay auction, the selection was made in south-west France."
+  },
+  "summary": "The Riri cut is the European answer to East Coast Sour Diesel: a phenotype that a grower calling himself Riri selected out of a Reservoir Seeds Sour Diesel IBL pack bought at auction around 2006–07 in the Toulouse area. It is the clearest documented example of what the IBL project was for — a keeper close enough to the New York clone to become a reference, and distinct enough to have its own name: fuel, citrus and a lavender note that American cuts generally do not carry.",
+  "lineageStatus": "reported",
+  "lineageNote": "The origin account is published by French Touch Seeds, the collective that later recovered the clone — a first-hand account rather than a breeder's pedigree sheet. The parent edge below is the selection path, not a cross.",
+  "parents": [
+    "sour-diesel-ibl"
+  ],
+  "parentEvidence": [
+    {
+      "parent": "sour-diesel-ibl",
+      "claim": "Selected around 2006–07 from an exceptional phenotype in a Reservoir Seeds Sour Diesel IBL pack bought at auction on Seedbay.",
+      "source": "French Touch Seeds — Deedee story"
+    },
+    {
+      "parent": "sour-diesel (the line behind it)",
+      "claim": "The IBL is built from the East Coast Sour Diesel cut, which is why European growers treat the Riri cut as a Sour Diesel rather than a separate strain.",
+      "source": "LogMyGrow / ICMag history"
+    },
+    {
+      "parent": "Deedee (seed form)",
+      "claim": "French Touch Seeds cubed the clone — several backcrosses to a Bubba Kush × Kikiriki male — to release its traits as regular seed under the name Deedee.",
+      "source": "French Touch Seeds"
+    }
+  ],
+  "terpenes": [
+    {
+      "name": "Caryophyllene",
+      "pct": 0.5,
+      "aromaNote": "fuel, pepper",
+      "role": "dominant"
+    },
+    {
+      "name": "Myrcene",
+      "pct": 0.41,
+      "aromaNote": "resin, herbal",
+      "role": "dominant"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.3,
+      "aromaNote": "citrus peel",
+      "role": "supporting"
+    },
+    {
+      "name": "Terpinolene",
+      "pct": 0.17,
+      "aromaNote": "solvent, floral",
+      "role": "supporting"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.14,
+      "aromaNote": "lavender",
+      "role": "supporting"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.07,
+      "aromaNote": "pine",
+      "role": "trace"
+    }
+  ],
+  "terpeneNote": "No certified lab panel is published for this clone. Unlike the other entries on this site, the list above is derived from the aroma the cut is known for — fuel, citrus, lavender — rather than from measured results, so read the ranking as descriptive. The elevated linalool is the claim being tested, not a finding.",
+  "effects": [
+    "Energetic",
+    "Euphoric",
+    "Creative",
+    "Uplifted"
+  ],
+  "flavors": [
+    "Diesel",
+    "Lavender",
+    "Citrus",
+    "Skunk"
+  ],
+  "thc": {
+    "min": 20,
+    "max": 27
+  },
+  "floweringDays": {
+    "min": 75,
+    "max": 90
+  },
+  "difficulty": "advanced",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Sour Diesel IBL",
+      "breederName": "Reservoir Seeds (Rezdog)",
+      "cross": "East Coast Sour Diesel worked into an inbred line (2007 release)",
+      "seedType": "Regular",
+      "note": "The pack this cut came out of — the reason a New York line has a Toulouse selection.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Sour_Diesel_IBL/Reservoir_Seeds/"
+    },
+    {
+      "name": "Deedee",
+      "breederName": "French Touch Seeds",
+      "cross": "Riri cut cubed with a Bubba Kush × Kikiriki male",
+      "seedType": "Regular",
+      "note": "The Riri cut in seed form, made by the collective that recovered and documented the clone.",
+      "listingUrl": "https://frenchtouchseeds.com/en/product/deedee/"
+    },
+    {
+      "name": "Sour Diesel",
+      "breederName": "Clone only — New York, 1990s",
+      "cross": "Chemdawg '91 × DNL (SeedFinder account)",
+      "seedType": "Clone only",
+      "note": "The American original the Riri cut is compared against in every European grow report.",
+      "listingUrl": "https://www.leafly.com/strains/sour-diesel"
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the Riri cut the same as East Coast Sour Diesel?",
+      "answer": "No. East Coast Sour Diesel is the New York clone. The Riri cut is a phenotype selected from a Reservoir Seeds Sour Diesel IBL pack in France around 2006–07 — related to the clone, plantable from seed stock, and notably more lavender-leaning."
+    },
+    {
+      "question": "Where does the name come from?",
+      "answer": "From the grower who hunted and kept the cut — 'Riri', working in the Toulouse area — not from a breeder or a seed company. The name records the person, which is how most European elite cuts are named."
+    },
+    {
+      "question": "Can I buy the Riri cut?",
+      "answer": "The clone itself circulates privately. The documented seed route is Deedee, French Touch Seeds' cubed version, made by backcrossing the cut to a Bubba Kush × Kikiriki male."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Deedee — the French selection of a worldwide legend (Riri cut origin, recovery and cubing)",
+      "url": "https://frenchtouchseeds.com/en/deedee-story/",
+      "publisher": "French Touch Seeds"
+    },
+    {
+      "title": "Sour Diesel IBL by Reservoir Seeds — breed history",
+      "url": "https://logmygrow.com/learn/strain/sour-diesel-ibl-reservoir-seeds",
+      "publisher": "LogMyGrow"
+    },
+    {
+      "title": "Sour Diesel cultivar record",
+      "url": "https://www.embertrees.com/genetics/cultivars/sour-diesel",
+      "publisher": "Ember Trees"
+    }
+  ]
+}

@@ -26,6 +26,19 @@ const placed = markers.map((m) => {
   return { ...m, ...p, anchor };
 });
 
+// Markers whose labels would collide (e.g. two New York origins) only show their
+// label when active, so the map stays legible without moving a data point.
+const near = new Set<string>();
+for (const a of placed) {
+  for (const b of placed) {
+    if (a.id === b.id) continue;
+    if (Math.hypot(a.x - b.x, a.y - b.y) < 60) {
+      near.add(a.id);
+      near.add(b.id);
+    }
+  }
+}
+
 const active = placed.find((m) => m.id === activeId) ?? placed[0];
 const fmt = (n: number) => `${Math.abs(n).toFixed(2)}°${n < 0 ? 'S' : 'N'}`;
 const fmtLon = (n: number) => `${Math.abs(n).toFixed(2)}°${n < 0 ? 'W' : 'E'}`;
@@ -58,7 +71,7 @@ const gridY = [1, 2, 3, 4, 5].map((i) => (i / 6) * MAP_HEIGHT);
 
       {placed.map((m) => (
         <g
-          class:list={['om-marker', { 'is-active': m.id === activeId }]}
+          class:list={['om-marker', { 'is-active': m.id === activeId, 'om-near': near.has(m.id) }]}
           data-marker={m.id}
           data-name={m.name}
           data-region={[m.regionLabel, m.country].filter(Boolean).join(' · ')}
@@ -134,6 +147,7 @@ const gridY = [1, 2, 3, 4, 5].map((i) => (i / 6) * MAP_HEIGHT);
   .om-pulse { fill: rgba(52, 211, 153, 0.14); stroke: rgba(52, 211, 153, 0.5); stroke-width: 0.8; opacity: 0; }
   .om-marker.is-active { opacity: 1; }
   .om-svg[data-dense='true'] .om-marker:not(.is-active) .om-tag { opacity: 0; }
+  .om-marker.om-near:not(.is-active) .om-tag { opacity: 0; }
   .om-svg[data-dense='true'] .om-marker:not(.is-active) .om-dot { r: 3.2; }
   .om-marker.is-active .om-pulse { opacity: 1; animation: om-pulse 3.2s ease-in-out infinite; }
   .om-marker.is-active .om-dot { fill: #6ee7b7; }
