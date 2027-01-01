@@ -1,0 +1,12 @@
+L1	walnut · brass ferrule · dashed survey ring
+L2	walnut · 12 graduated rim ticks
+L3	walnut · handle straight down
+L4	oak with grain · leaf drawn as an outline
+L5	ash wood · butt cap · 24 fine ticks
+L6	walnut · thick instrument handle, wide ferrule
+L7	walnut · handle lower-left (for right-aligned lockups)
+L8	walnut · quiet ring, no inner circle
+L9	plate · jade knockout (tab icon)
+L10	plate · jade with the walnut handle kept
+L11	one colour · jade, no wood (print / stamp)
+L12	walnut · big glass, thin ring

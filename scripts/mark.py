@@ -15,6 +15,7 @@ reading as a maple leaf.
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 
@@ -41,10 +42,12 @@ LAYOUT = {                 # (angle°, length factor, attach offset along petiol
 BG = "#0b100e"
 INK = "#ecf3ef"
 JADE = "#34d399"
+JADE_SOFT = "#6ee7b7"
 PLATE_DARK = "#08110c"
 LINE = "#24312b"
 LINE_STRONG = "#34473e"
 SURFACE = "#121815"
+DARK_INK = "#08110c"
 
 
 def triangle(v):
@@ -55,7 +58,9 @@ def _profile(t, a, b):
     return (t ** a) * ((1 - t) ** b)
 
 
-def leaflet_d(length, width, teeth, serration, beta, samples=180):
+def leaflet_d(length, width, teeth, serration, beta, samples=56, precision=1):
+    """One leaflet outline. Samples and decimals are kept low on purpose: the path
+    is inlined in every page, so 56 points at 1 decimal is the whole budget."""
     a, b = beta
     norm = _profile(a / (a + b), a, b)
     side = []
@@ -64,11 +69,12 @@ def leaflet_d(length, width, teeth, serration, beta, samples=180):
         shape = _profile(t, a, b) / norm
         factor = 1 + serration * triangle(t * teeth)
         side.append((shape * factor * width / 2, -length * t))
-    d = "M0 0"
-    for x, y in side:
-        d += f"L{x:.2f} {y:.2f}"
+    fmt = lambda v: f"{round(v, precision):g}"  # noqa: E731
+    d = "M" + " ".join(fmt(v) for v in side[0])
+    for x, y in side[1:]:
+        d += f"L{fmt(x)} {fmt(y)}"
     for x, y in reversed(side):
-        d += f"L{-x:.2f} {y:.2f}"
+        d += f"L{fmt(-x)} {fmt(y)}"
     return d + "Z"
 
 
@@ -205,6 +211,119 @@ def plate(size=128, radius=28, leaf_fill=PLATE_DARK, plate_fill=JADE, bar=True, 
     return body
 
 
+
+# ---------------------------------------------------------------- lens framing
+WOOD = {
+    "walnut": ("#7b4a24", "#4a2a11", "#5c3316"),
+    "oak": ("#a1743d", "#6d4519", "#7d5628"),
+    "ash": ("#c19a63", "#8a6636", "#9c7440"),
+}
+BRASS = "#c8a02e"
+LENS_C = (56.0, 56.0)
+LENS_R = 38.0
+
+
+def leaf_extent(density=7):
+    """Measured bounding box of the drawn leaf, so it can be centred in a lens."""
+    xs, ys = [], []
+    for angle, factor, offset in LAYOUT[density]:
+        length = LEAF["length"] * factor
+        width = LEAF["length"] * LEAF["ratio"] * (0.98 if angle else 1.0)
+        d = leaflet_d(length, width, max(6, round(LEAF["teeth"] * factor)), LEAF["serration"], LEAF["beta"])
+        points = [(float(a), float(b)) for a, b in re.findall(r"L(-?\d+\.?\d*) (-?\d+\.?\d*)", d)]
+        for x, y in points:
+            rad = math.radians(angle)
+            xs.append(64.0 + x * math.cos(rad) - y * math.sin(rad))
+            ys.append(LEAF["base"] + offset + x * math.sin(rad) + y * math.cos(rad))
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _lens_ticks(count, r0, r1, colour=JADE_SOFT, width=1.6):
+    out = []
+    for i in range(count):
+        a = math.radians(i * 360 / count - 90)
+        out.append(
+            f'<path d="M{LENS_C[0] + r0 * math.cos(a):.1f} {LENS_C[1] + r0 * math.sin(a):.1f}'
+            f'L{LENS_C[0] + r1 * math.cos(a):.1f} {LENS_C[1] + r1 * math.sin(a):.1f}" '
+            f'stroke="{colour}" stroke-width="{width}"/>'
+        )
+    return "".join(out)
+
+
+def lens_body(*, angle=42, hlen=30, hw=14, wood="walnut", ferrule=True, grain=True, butt=False,
+              ring=3.4, inner="dashed", rim_ticks=0, leaf="mass", leaf_scale=0.40,
+              plate=None, ring_colour=JADE_SOFT, leaf_colour=JADE, handle_colour=None,
+              knockout=True, r=LENS_R, grain_lines=None):
+    """A magnifier holding the leaf. plate=... produces the app-icon knockout."""
+    body_col, grain_col, butt_col = WOOD[wood]
+    cx, cy = LENS_C
+    parts = []
+    plate_close = ""
+    if plate:
+        parts.append(f'<rect x="0" y="0" width="128" height="128" rx="28" fill="{plate}"/>')
+        parts.append('<g transform="translate(64 64) scale(0.86) translate(-64 -64)">')
+        plate_close = "</g>"
+        ring_colour = leaf_colour = DARK_INK
+        if knockout:
+            handle_colour = DARK_INK
+            grain = ferrule = butt = False
+            inner = None
+
+    colour = handle_colour or body_col
+    x0 = r - 5
+    handle = []
+    if ferrule:
+        handle.append(
+            f'<rect x="{x0 - 2}" y="{-hw/2 - 1:.1f}" width="8" height="{hw + 2:.1f}" rx="3" fill="{BRASS}"/>'
+        )
+    handle.append(
+        f'<rect x="{x0 + (2 if ferrule else 0)}" y="{-hw/2:.1f}" width="{hlen:.1f}" '
+        f'height="{hw:.1f}" rx="{hw/2:.1f}" fill="{colour}"/>'
+    )
+    if butt:
+        handle.append(
+            f'<rect x="{x0 + hlen - 7:.1f}" y="{-hw/2:.1f}" width="9" height="{hw:.1f}" '
+            f'rx="{hw/2:.1f}" fill="{butt_col}"/>'
+        )
+    if grain:
+        for dy in grain_lines or (-3.2, 0.4, 3.6):
+            handle.append(
+                f'<path d="M{x0 + 6:.1f} {dy:.1f}h{hlen - 11:.1f}" stroke="{grain_col}" '
+                f'stroke-width="1" stroke-linecap="round" opacity=".55"/>'
+            )
+    parts.append(f'<g transform="translate({cx} {cy}) rotate({angle})">{"".join(handle)}</g>')
+
+    if inner == "dashed":
+        parts.append(
+            f'<circle cx="{cx}" cy="{cy}" r="{r - 6:.1f}" fill="none" stroke="{ring_colour}" '
+            f'stroke-width="1.3" stroke-dasharray="2.6 3.2" opacity=".55"/>'
+        )
+    elif inner == "solid":
+        parts.append(
+            f'<circle cx="{cx}" cy="{cy}" r="{r - 6:.1f}" fill="none" stroke="{ring_colour}" '
+            f'stroke-width="1.2" opacity=".45"/>'
+        )
+    if rim_ticks:
+        parts.append(_lens_ticks(rim_ticks, r + 2.6, r + 5.8))
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{ring_colour}" stroke-width="{ring}"/>')
+
+    ex = leaf_extent()
+    scale = leaf_scale
+    tx = cx - ((ex[0] + ex[2]) / 2) * scale
+    ty = cy - ((ex[1] + ex[3]) / 2) * scale
+    leaf_svg = mark_leaf(scale, tx, ty, leaf, leaf_colour)
+    parts.append(leaf_svg)
+    return "".join(parts) + plate_close
+
+
+def mark_leaf(scale, tx, ty, mode, colour):
+    if mode == "outline":
+        body = leaf_body(7, stroke=colour, stroke_width=2.4, stem=False)
+    else:
+        body = leaf_body(7, fill=colour, stem=False)
+    return f'<g transform="translate({tx:.2f} {ty:.2f}) scale({scale})">{body}</g>'
+
+
 # ---------------------------------------------------------------- output
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -294,23 +413,31 @@ def main():
     write(os.path.join(MARKS, "F.svg"), svg(plate_body, size=512))
     files.append(["F", os.path.join(MARKS, "F.svg").replace(os.sep, "/")])
 
-    # shipped: the tab icon is the plate; the header mark is the leaf + datum bar
-    write(
-        os.path.join(ROOT, "public", "favicon.svg"),
-        svg(plate(radius="12"))
-        .replace('viewBox="0 0 128 128"', 'viewBox="0 0 128 128"', 1)
-        + "\n",
-    )
+    # shipped: a lens holding the leaf, wooden handle.
+    #   tab icon  — jade plate, mark knocked out, walnut handle kept (reads at 16px)
+    #   header    — the same lens on transparent, walnut handle + brass ferrule
+    favicon = lens_body(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True)
+    write(os.path.join(ROOT, "public", "favicon.svg"), svg(favicon) + "\n")
+    for name, kwargs in (
+        ("lens-plate", dict(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True)),
+        ("lens-header", dict(angle=42)),
+        ("lens-quiet", dict(angle=45, ring=2.6, inner=None)),
+        ("lens-ticks", dict(angle=42, rim_ticks=12, inner=None)),
+        ("lens-knockout", dict(angle=42, plate=JADE)),
+        ("lens-mono", dict(angle=42, ring_colour=JADE, leaf_colour=JADE, handle_colour=JADE,
+                           grain=False, ferrule=False, inner=None)),
+    ):
+        write(os.path.join(MARKS, "lens", f"{name}.svg"), svg(lens_body(**kwargs), size=512))
     header = (
         f'---\n'
-        f'// BrandMark — the leaf specimen and its drawn datum bar.\n'
+        f'// BrandMark — the leaf under a lens with a walnut handle and a brass ferrule.\n'
         f'// Geometry is generated by scripts/mark.py; regenerate rather than hand-edit.\n'
         f'interface Props {{\n'
         f'  size?: number;\n'
         f'  class?: string;\n'
         f'}}\n\n'
         f'const {{ size = 26, class: className = \'\' }} = Astro.props;\n'
-        f'const body = `{concept_datum()}`;\n'
+        f'const body = `{lens_body(angle=42)}`;\n'
         f'---\n\n'
         f'<svg\n'
         f'  xmlns="http://www.w3.org/2000/svg"\n'
