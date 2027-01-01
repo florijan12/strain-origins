@@ -1,0 +1,165 @@
+---
+/**
+ * OriginMap — equirectangular dot-matrix world map with origin markers.
+ * The land outline is a build-time path (src/data/world-dots.ts, Natural Earth),
+ * so the map costs one <path> and no tiles, no network, no library.
+ */
+import { MAP_HEIGHT, MAP_STEP, MAP_WIDTH, WORLD_DOT_PATH } from '../data/world-dots';
+import type { MapMarker } from '../lib/types';
+
+interface Props {
+  markers: MapMarker[];
+  activeId: string;
+  caption?: string;
+}
+
+const { markers, activeId, caption } = Astro.props;
+
+const project = (lat: number, lon: number) => ({
+  x: Math.max(6, Math.min(714, ((lon + 180) / 360) * MAP_WIDTH)),
+  y: Math.max(6, Math.min(354, ((90 - lat) / 180) * MAP_HEIGHT)),
+});
+
+const placed = markers.map((m) => {
+  const p = project(m.lat, m.lon);
+  const anchor = p.x < 90 ? 'start' : p.x > 630 ? 'end' : 'middle';
+  return { ...m, ...p, anchor };
+});
+
+const active = placed.find((m) => m.id === activeId) ?? placed[0];
+const fmt = (n: number) => `${Math.abs(n).toFixed(2)}°${n < 0 ? 'S' : 'N'}`;
+const fmtLon = (n: number) => `${Math.abs(n).toFixed(2)}°${n < 0 ? 'W' : 'E'}`;
+const gridX = [0, 1, 2, 3, 4, 5, 6].map((i) => (i / 6) * MAP_WIDTH);
+const gridY = [1, 2, 3, 4, 5].map((i) => (i / 6) * MAP_HEIGHT);
+---
+
+<figure class="om" data-origin-map>
+  <figcaption class="om-head">
+    <span class="om-label">Origin</span>
+    <span class="om-title" data-map-title>{active ? active.name : ''}</span>
+  </figcaption>
+
+  <div class="om-canvas">
+    <svg
+      viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+      class="om-svg"
+      data-dense={placed.length > 4 ? 'true' : 'false'}
+      role="img"
+      aria-label={active
+        ? `World map, ${MAP_STEP} degree dot grid, marking ${active.name} at ${active.regionLabel ?? active.country ?? 'its origin'} (${fmt(active.lat)}, ${fmtLon(active.lon)}).`
+        : 'World map with origin markers'}
+    >
+      <g class="om-grid" aria-hidden="true">
+        {gridX.map((x) => <line x1={x} y1="0" x2={x} y2={MAP_HEIGHT} />)}
+        {gridY.map((y) => <line x1="0" y1={y} x2={MAP_WIDTH} y2={y} />)}
+      </g>
+
+      <path class="om-land" d={WORLD_DOT_PATH} aria-hidden="true"></path>
+
+      {placed.map((m) => (
+        <g
+          class:list={['om-marker', { 'is-active': m.id === activeId }]}
+          data-marker={m.id}
+          data-name={m.name}
+          data-region={[m.regionLabel, m.country].filter(Boolean).join(' · ')}
+          data-coords={`${fmt(m.lat)} ${fmtLon(m.lon)}`}
+        >
+          <circle class="om-pulse" cx={m.x} cy={m.y} r="9"></circle>
+          <circle class="om-dot" cx={m.x} cy={m.y} r="4.2"></circle>
+          <text class="om-tag" x={m.x} y={m.y - 11} text-anchor={m.anchor}>{m.name}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <div class="om-foot">
+    <span class="om-coords" data-map-coords>
+      {active ? `${fmt(active.lat)} ${fmtLon(active.lon)}` : ''}
+    </span>
+    <span class="om-region" data-map-region>
+      {active ? [active.regionLabel, active.country].filter(Boolean).join(' · ') : ''}
+    </span>
+  </div>
+  {caption && <p class="om-caption">{caption}</p>}
+</figure>
+
+<style>
+  .om {
+    margin: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    padding: 0.9rem 1rem 1rem;
+  }
+  .om-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+  .om-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .om-title { font-size: 0.78rem; color: var(--text-secondary); text-align: right; }
+
+  .om-canvas {
+    background: radial-gradient(120% 140% at 50% 0%, rgba(52, 211, 153, 0.07), transparent 60%), var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .om-svg { display: block; width: 100%; height: auto; }
+
+  .om-grid line { stroke: rgba(152, 171, 161, 0.09); stroke-width: 0.6; }
+  .om-land {
+    stroke: rgba(152, 171, 161, 0.4);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  .om-marker { opacity: 0.55; transition: opacity 0.2s ease; }
+  .om-marker .om-dot { fill: var(--accent-hybrid); stroke: var(--bg-inset); stroke-width: 1.2; }
+  .om-marker .om-tag {
+    font-family: var(--font-mono);
+    font-size: 8.4px;
+    letter-spacing: 0.04em;
+    fill: var(--text-secondary);
+  }
+  .om-pulse { fill: rgba(52, 211, 153, 0.14); stroke: rgba(52, 211, 153, 0.5); stroke-width: 0.8; opacity: 0; }
+  .om-marker.is-active { opacity: 1; }
+  .om-svg[data-dense='true'] .om-marker:not(.is-active) .om-tag { opacity: 0; }
+  .om-svg[data-dense='true'] .om-marker:not(.is-active) .om-dot { r: 3.2; }
+  .om-marker.is-active .om-pulse { opacity: 1; animation: om-pulse 3.2s ease-in-out infinite; }
+  .om-marker.is-active .om-dot { fill: #6ee7b7; }
+  .om-marker.is-active .om-tag { fill: var(--text-primary); font-weight: 600; }
+
+  @keyframes om-pulse {
+    0%, 100% { r: 8; opacity: 0.55; }
+    50% { r: 12; opacity: 0.15; }
+  }
+
+  .om-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0.55rem;
+  }
+  .om-coords {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+  }
+  .om-region { font-size: 0.7rem; color: var(--text-muted); text-align: right; }
+  .om-caption { margin: 0.5rem 0 0; font-size: 0.7rem; line-height: 1.5; color: var(--text-muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .om-marker.is-active .om-pulse { animation: none; }
+  }
+</style>

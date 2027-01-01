@@ -1,0 +1,98 @@
+{
+  "name": "Afghani #1",
+  "aliases": [
+    "Afghani",
+    "Afghan #1"
+  ],
+  "type": "landrace",
+  "era": "1970s collection — Afghan Hindu Kush",
+  "breederName": "Landrace-derived — Sensi Seeds collection",
+  "originRegion": {
+    "label": "Afghan Hindu Kush",
+    "country": "Afghanistan",
+    "region": "Hindu Kush foothills",
+    "lat": 34.5,
+    "lon": 69.2
+  },
+  "summary": "Afghani #1 is the hash-plant archetype: broad leaves, early finish, heavy resin and a myrcene-and-hash aroma. Collected from Afghan stock in the 1970s and stabilised commercially, it is the ancestor that most Western indica lines pass through on their way to a seed catalogue.",
+  "lineageStatus": "landrace",
+  "lineageNote": "A landrace-derived stabilised line; no parents in the breeder sense.",
+  "parents": [],
+  "parentEvidence": [],
+  "terpenes": [
+    {
+      "name": "Myrcene",
+      "pct": 0.66,
+      "aromaNote": "hash, earth",
+      "role": "dominant"
+    },
+    {
+      "name": "Caryophyllene",
+      "pct": 0.28,
+      "aromaNote": "spice, pepper",
+      "role": "supporting"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.18,
+      "aromaNote": "pine",
+      "role": "supporting"
+    },
+    {
+      "name": "Humulene",
+      "pct": 0.09,
+      "aromaNote": "hops",
+      "role": "trace"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.07,
+      "aromaNote": "citrus",
+      "role": "trace"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.04,
+      "aromaNote": "floral",
+      "role": "trace"
+    }
+  ],
+  "effects": [
+    "Relaxed",
+    "Sleepy",
+    "Hungry"
+  ],
+  "flavors": [
+    "Hash",
+    "Earthy",
+    "Spice"
+  ],
+  "thc": {
+    "min": 15,
+    "max": 20
+  },
+  "floweringDays": {
+    "min": 45,
+    "max": 55
+  },
+  "difficulty": "easy",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Afgooey",
+      "breederName": "California clone line",
+      "cross": "Afghani #1 × Maui Haze",
+      "seedType": "Clone / S1",
+      "note": "The cross that carried this Afghan stock into the Snow Lotus pedigree.",
+      "listingUrl": "https://www.leafly.com/strains/afgooey"
+    }
+  ],
+  "faq": [],
+  "sources": [
+    {
+      "title": "Afghani strain profile",
+      "url": "https://www.leafly.com/strains/afghani",
+      "publisher": "Leafly"
+    }
+  ]
+}

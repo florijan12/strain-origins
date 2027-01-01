@@ -1,0 +1,283 @@
+---
+/**
+ * LineageFilter — the strain grid, filterable without a framework.
+ * Every card is rendered at build time; the script only toggles `hidden`.
+ * With JS off the full grid is still there, which is the point.
+ */
+import type { ExplorerItem } from '../lib/cards';
+
+interface Props {
+  items: ExplorerItem[];
+  heading?: string;
+  intro?: string;
+  idPrefix?: string;
+}
+
+const { items, heading = 'Strain index', intro, idPrefix = 'ex' } = Astro.props;
+const types = ['all', ...Array.from(new Set(items.map((i) => i.type)))];
+const statusLabel: Record<string, string> = {
+  documented: 'Documented',
+  reported: 'Reported',
+  disputed: 'Disputed',
+  landrace: 'Landrace',
+  unknown: 'Unknown',
+};
+const nameOf = new Map(items.map((i) => [i.id, i.name]));
+---
+
+<section class="ex" data-explorer aria-labelledby={`${idPrefix}-heading`}>
+  <div class="ex-head">
+    <div>
+      <h2 id={`${idPrefix}-heading`}>{heading}</h2>
+      {intro && <p>{intro}</p>}
+    </div>
+    <span class="ex-count" data-ex-count aria-live="polite">{items.length} entries</span>
+  </div>
+
+  <div class="ex-controls">
+    <label class="ex-search">
+      <span class="sr-only">Filter strains by name, breeder, terpene or effect</span>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+        <circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+        <path d="M10.4 10.4 L14 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+      </svg>
+      <input type="search" placeholder="Filter by name, terpene, breeder…" data-ex-search autocomplete="off" />
+    </label>
+
+    <div class="ex-filters" role="group" aria-label="Filter by lineage type">
+      {types.map((type, i) => (
+        <button type="button" class="ex-chip" data-ex-filter={type} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {type === 'all' ? 'All' : type}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <ul class="ex-grid" data-ex-grid>
+    {items.map((item) => (
+      <li
+        class="ex-card"
+        data-type={item.type}
+        data-search={item.search}
+        data-ex-card
+      >
+        <div class="ex-card-top">
+          <a class="ex-name" href={item.href}>{item.name}</a>
+          <span class="pill" data-type={item.type}>{item.type.replace('-dominant', '-dom')}</span>
+        </div>
+        <p class="ex-era">{item.era}</p>
+        <p class="ex-summary">{item.summary}</p>
+        <dl class="ex-facts">
+          <div>
+            <dt>Parents</dt>
+            <dd>
+              {item.parents.length
+                ? item.parents.map((p) => nameOf.get(p) ?? p).join(' × ')
+                : 'Root of its tree'}
+            </dd>
+          </div>
+          <div>
+            <dt>Terpenes</dt>
+            <dd>{item.terpenes.join(' · ')}</dd>
+          </div>
+          <div>
+            <dt>Region</dt>
+            <dd>{item.regionLabel}</dd>
+          </div>
+        </dl>
+        <span class="ex-status" data-lineage-status={item.lineageStatus}>
+          {statusLabel[item.lineageStatus] ?? item.lineageStatus}
+        </span>
+      </li>
+    ))}
+  </ul>
+
+  <p class="ex-empty" data-ex-empty hidden>No entry matches that filter. Try a terpene name or a breeder.</p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-explorer]').forEach((root) => {
+    const search = root.querySelector<HTMLInputElement>('[data-ex-search]');
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ex-filter]'));
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-ex-card]'));
+    const count = root.querySelector<HTMLElement>('[data-ex-count]');
+    const empty = root.querySelector<HTMLElement>('[data-ex-empty]');
+    let activeType = 'all';
+
+    const apply = () => {
+      const q = (search?.value ?? '').trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const matchesType = activeType === 'all' || card.dataset.type === activeType;
+        const matchesQuery = !q || (card.dataset.search ?? '').includes(q);
+        const show = matchesType && matchesQuery;
+        card.hidden = !show;
+        if (show) visible++;
+      }
+      if (count) count.textContent = `${visible} ${visible === 1 ? 'entry' : 'entries'}`;
+      if (empty) empty.hidden = visible !== 0;
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeType = chip.dataset.exFilter ?? 'all';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        apply();
+      });
+    });
+
+    search?.addEventListener('input', apply);
+    apply();
+  });
+</script>
+
+<style>
+  .ex { margin-top: 2.6rem; }
+  .ex-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .ex-head h2 { margin: 0 0 0.25rem; font-size: 1.45rem; }
+  .ex-head p { margin: 0; max-width: 62ch; font-size: 0.86rem; color: var(--text-secondary); }
+  .ex-count {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .ex-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 1.1rem;
+  }
+  .ex-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    color: var(--text-muted);
+    min-width: 260px;
+  }
+  .ex-search:focus-within { border-color: var(--accent-hybrid); color: var(--accent-hybrid); }
+  .ex-search input {
+    background: none;
+    border: 0;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-family: inherit;
+    width: 100%;
+  }
+  .ex-search input::placeholder { color: var(--text-muted); }
+
+  .ex-filters { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .ex-chip {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 0.28rem 0.62rem;
+    cursor: pointer;
+  }
+  .ex-chip:hover { color: var(--text-primary); border-color: var(--border-strong); }
+  .ex-chip[aria-pressed='true'] {
+    color: #08110c;
+    background: var(--accent-hybrid);
+    border-color: var(--accent-hybrid);
+    font-weight: 700;
+  }
+
+  .ex-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 0.9rem;
+  }
+  .ex-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.05rem 1.1rem;
+  }
+  .ex-card:hover { border-color: var(--border-strong); }
+  .ex-card[hidden] { display: none; }
+  .ex-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .ex-name {
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .ex-name:hover { color: var(--accent-hybrid); }
+  .ex-era { margin: 0; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.03em; color: var(--text-muted); }
+  .ex-summary {
+    margin: 0.1rem 0 0.3rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ex-facts { margin: 0; display: grid; gap: 0.2rem; font-size: 0.76rem; }
+  .ex-facts > div { display: flex; gap: 0.4rem; }
+  .ex-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    min-width: 62px;
+    padding-top: 0.14rem;
+  }
+  .ex-facts dd { margin: 0; color: var(--text-secondary); }
+  .ex-status {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.12rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+  }
+  .ex-status[data-lineage-status='documented'] { color: var(--accent-hybrid); border-color: rgba(52, 211, 153, 0.4); }
+  .ex-status[data-lineage-status='landrace'] { color: var(--accent-landrace); border-color: rgba(125, 211, 252, 0.4); }
+  .ex-status[data-lineage-status='disputed'],
+  .ex-status[data-lineage-status='unknown'] { color: #fca5a5; border-color: rgba(248, 113, 113, 0.4); }
+
+  .ex-empty { margin: 1.4rem 0 0; font-size: 0.86rem; color: var(--text-muted); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+</style>

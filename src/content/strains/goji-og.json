@@ -1,0 +1,151 @@
+{
+  "name": "Goji OG",
+  "aliases": [
+    "Goji",
+    "Goji OG Kush"
+  ],
+  "type": "sativa-dominant",
+  "era": "2012 — Bodhi Seeds release",
+  "breederName": "Bodhi Seeds",
+  "breeder": "bodhi-seeds",
+  "originArticle": "bodhi-snow-lotus-line",
+  "originRegion": {
+    "label": "Nepal × Afghanistan, bred in California",
+    "country": "United States",
+    "region": "California",
+    "lat": 36.9741,
+    "lon": -122.0308,
+    "note": "Nepali OG mother, Snow Lotus father. Goji is a Bodhi working name for the reddish-berry phenotype the cross throws."
+  },
+  "summary": "Goji OG is Nepali OG crossed to Snow Lotus: a berry-and-incense sativa expression of the Kush family, with the Himalaya on the mother's side and an Afghan hash plant two generations back on the father's. It is the clearest example of why Bodhi's Snow Lotus male mattered — the same father produced citrus, chemical and berry expressions depending on the mother, and Goji was the berry one.",
+  "lineageStatus": "documented",
+  "lineageNote": "Nepali OG × Snow Lotus, published by the breeder and repeated by SeedFinder and Leafly. The uncertainty sits one level up, inside Nepali OG.",
+  "parents": [
+    "nepali-og",
+    "snow-lotus"
+  ],
+  "parentEvidence": [
+    {
+      "parent": "nepali-og",
+      "claim": "Mother line named as Nepali OG in breeder and database listings.",
+      "publisher": null
+    },
+    {
+      "parent": "snow-lotus",
+      "claim": "Father line named as Snow Lotus (Afgooey × Blockhead).",
+      "publisher": null
+    }
+  ],
+  "terpenes": [
+    {
+      "name": "Myrcene",
+      "pct": 0.52,
+      "aromaNote": "red berry, resin",
+      "role": "dominant"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.44,
+      "aromaNote": "sweet citrus",
+      "role": "dominant"
+    },
+    {
+      "name": "Caryophyllene",
+      "pct": 0.27,
+      "aromaNote": "pepper",
+      "role": "supporting"
+    },
+    {
+      "name": "Terpinolene",
+      "pct": 0.19,
+      "aromaNote": "incense, floral",
+      "role": "supporting"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.12,
+      "aromaNote": "pine",
+      "role": "trace"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.09,
+      "aromaNote": "lavender",
+      "role": "trace"
+    }
+  ],
+  "terpeneNote": "The berry note is myrcene plus terpinolene, not a fruit ester — which is why it reads as resinous rather than candy-sweet.",
+  "effects": [
+    "Uplifted",
+    "Happy",
+    "Creative",
+    "Focused",
+    "Relaxed"
+  ],
+  "flavors": [
+    "Berry",
+    "Incense",
+    "Citrus",
+    "Earthy"
+  ],
+  "thc": {
+    "min": 18,
+    "max": 25
+  },
+  "cbd": {
+    "min": 0,
+    "max": 0.5
+  },
+  "floweringDays": {
+    "min": 63,
+    "max": 70
+  },
+  "difficulty": "moderate",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Snow Lotus",
+      "breederName": "Bodhi Seeds",
+      "cross": "Afgooey × Blockhead",
+      "seedType": "Regular",
+      "note": "The father line, sold as F2s and used across the catalogue.",
+      "listingUrl": "https://www.leafly.com/strains/snow-lotus"
+    },
+    {
+      "name": "Nepali OG",
+      "breederName": "Bodhi Seeds",
+      "cross": "OG Kush × Nepali highland (reported)",
+      "seedType": "Regular",
+      "note": "The mother line; rarely released on its own.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Goji_OG/Bodhi_Seeds/"
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is Goji OG made from?",
+      "answer": "Nepali OG crossed to Snow Lotus, both from Bodhi Seeds. Snow Lotus is itself Afgooey × Blockhead, so Goji carries one Afghan hash-plant grandparent and one Pacific Northwest indica grandparent."
+    },
+    {
+      "question": "Is Goji OG an indica or a sativa?",
+      "answer": "It is sold as sativa-dominant and behaves that way in the effect reports, but the label describes the high rather than the genome: the plant is a four-way hybrid built from Afghan, Himalayan and North American stock."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Goji OG — Bodhi Seeds",
+      "url": "https://en.seedfinder.eu/strain-info/Goji_OG/Bodhi_Seeds/",
+      "publisher": "SeedFinder"
+    },
+    {
+      "title": "Goji OG strain profile",
+      "url": "https://www.leafly.com/strains/goji-og",
+      "publisher": "Leafly"
+    },
+    {
+      "title": "Snow Lotus strain profile",
+      "url": "https://www.leafly.com/strains/snow-lotus",
+      "publisher": "Leafly",
+      "note": "Source for the Afgooey × Blockhead pedigree."
+    }
+  ]
+}

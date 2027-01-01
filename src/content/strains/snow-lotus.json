@@ -1,0 +1,122 @@
+{
+  "name": "Snow Lotus",
+  "aliases": [
+    "Goohead"
+  ],
+  "type": "indica-dominant",
+  "era": "2010s — Bodhi Seeds",
+  "breederName": "Bodhi Seeds",
+  "breeder": "bodhi-seeds",
+  "originArticle": "bodhi-snow-lotus-line",
+  "originRegion": {
+    "label": "Bodhi's garden — Afghanistan × British Columbia",
+    "country": "United States",
+    "region": "California",
+    "lat": 36.9741,
+    "lon": -122.0308,
+    "note": "Bred in California from an Afgooey female and a Blockhead male — one parent Afghan hash stock, the other a Pacific Northwest indica."
+  },
+  "summary": "Snow Lotus — 'Goohead' to the people who trade its cuttings — is Afgooey crossed to Blockhead: an Afghan hash plant on one side, a squat Pacific Northwest indica on the other. Released by Bodhi Seeds, it became the most widely used male in his catalogue, and its descendants are why a 2010s seed drop can still be traced back to two plants in one California garden.",
+  "lineageStatus": "documented",
+  "lineageNote": "Parentage published by the breeder and repeated by both Leafly and SeedFinder: Afgooey female × Blockhead male.",
+  "parents": [
+    "afgooey",
+    "blockhead"
+  ],
+  "parentEvidence": [
+    {
+      "parent": "afgooey",
+      "claim": "Afgooey female named as the mother in Leafly's pedigree and in breeder listings.",
+      "publisher": null
+    },
+    {
+      "parent": "blockhead",
+      "claim": "Blockhead male named as the father; the pairing is sometimes sold as 'Goohead'.",
+      "publisher": null
+    }
+  ],
+  "terpenes": [
+    {
+      "name": "Limonene",
+      "pct": 0.4,
+      "aromaNote": "sweet citrus",
+      "role": "dominant"
+    },
+    {
+      "name": "Caryophyllene",
+      "pct": 0.32,
+      "aromaNote": "pepper, wood",
+      "role": "supporting"
+    },
+    {
+      "name": "Myrcene",
+      "pct": 0.28,
+      "aromaNote": "herbal, resin",
+      "role": "supporting"
+    },
+    {
+      "name": "Terpinolene",
+      "pct": 0.12,
+      "aromaNote": "floral, incense",
+      "role": "trace"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.07,
+      "aromaNote": "lavender",
+      "role": "trace"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.06,
+      "aromaNote": "pine",
+      "role": "trace"
+    }
+  ],
+  "terpeneNote": "Leafly's certified panel puts limonene first, then caryophyllene and myrcene — a citrus-forward profile that survives in most Snow Lotus crosses.",
+  "effects": [
+    "Euphoric",
+    "Creative",
+    "Uplifted",
+    "Relaxed"
+  ],
+  "flavors": [
+    "Citrus",
+    "Chemical",
+    "Woody",
+    "Sweet"
+  ],
+  "thc": {
+    "min": 19,
+    "max": 23
+  },
+  "floweringDays": {
+    "min": 56,
+    "max": 63
+  },
+  "difficulty": "moderate",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Goji OG",
+      "breederName": "Bodhi Seeds",
+      "cross": "Nepali OG × Snow Lotus",
+      "seedType": "Regular",
+      "note": "Snow Lotus's best-known child: the citrus-and-berry expression of this male with a Himalayan mother.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Goji_OG/Bodhi_Seeds/"
+    }
+  ],
+  "faq": [],
+  "sources": [
+    {
+      "title": "Snow Lotus strain profile",
+      "url": "https://www.leafly.com/strains/snow-lotus",
+      "publisher": "Leafly"
+    },
+    {
+      "title": "Snow Lotus F2 — Bodhi Seeds",
+      "url": "https://en.seedfinder.eu/strain-info/Snow_Lotus/Bodhi_Seeds/",
+      "publisher": "SeedFinder"
+    }
+  ]
+}

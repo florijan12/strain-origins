@@ -1,0 +1,114 @@
+{
+  "name": "Afgooey",
+  "aliases": [
+    "Afgoo",
+    "Af-Gooey"
+  ],
+  "type": "indica-dominant",
+  "era": "1990s — California clone line",
+  "breederName": "Unrecorded — California clone, later selfed",
+  "originRegion": {
+    "label": "Afghanistan × Hawaii, worked in California",
+    "country": "United States",
+    "region": "California",
+    "lat": 37.7749,
+    "lon": -122.4194
+  },
+  "summary": "Afgooey is the Afghan-hash half of the Snow Lotus story: Afghani #1 crossed to Maui Haze, spread as a clone through California in the 1990s. Sticky to the point of being annoying to trim — hence the name — with a soft, sweet-hash aroma that reads as 'goo' rather than 'gas'.",
+  "lineageStatus": "reported",
+  "lineageNote": "Afghani #1 × Maui Haze is the widely repeated parentage; no breeder of record has published it.",
+  "parents": [
+    "afghani",
+    "maui-haze"
+  ],
+  "parentEvidence": [
+    {
+      "parent": "afghani",
+      "claim": "Afghani #1 named as the indica half in database pedigrees.",
+      "publisher": null
+    },
+    {
+      "parent": "maui-haze",
+      "claim": "Maui Haze named as the sativa half; the pairing explains Afgooey's stretch and resin.",
+      "publisher": null
+    }
+  ],
+  "terpenes": [
+    {
+      "name": "Myrcene",
+      "pct": 0.55,
+      "aromaNote": "sweet hash, mango",
+      "role": "dominant"
+    },
+    {
+      "name": "Caryophyllene",
+      "pct": 0.26,
+      "aromaNote": "pepper",
+      "role": "supporting"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.22,
+      "aromaNote": "citrus",
+      "role": "supporting"
+    },
+    {
+      "name": "Humulene",
+      "pct": 0.1,
+      "aromaNote": "hops",
+      "role": "trace"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.08,
+      "aromaNote": "pine",
+      "role": "trace"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.06,
+      "aromaNote": "floral",
+      "role": "trace"
+    }
+  ],
+  "effects": [
+    "Relaxed",
+    "Happy",
+    "Sleepy",
+    "Hungry"
+  ],
+  "flavors": [
+    "Sweet",
+    "Hash",
+    "Earthy",
+    "Tropical"
+  ],
+  "thc": {
+    "min": 17,
+    "max": 23
+  },
+  "floweringDays": {
+    "min": 56,
+    "max": 63
+  },
+  "difficulty": "easy",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Snow Lotus",
+      "breederName": "Bodhi Seeds",
+      "cross": "Afgooey × Blockhead",
+      "seedType": "Regular",
+      "note": "Afgooey's most consequential child: the mother of Bodhi's most-used male line.",
+      "listingUrl": "https://www.leafly.com/strains/snow-lotus"
+    }
+  ],
+  "faq": [],
+  "sources": [
+    {
+      "title": "Afgooey strain profile",
+      "url": "https://www.leafly.com/strains/afgooey",
+      "publisher": "Leafly"
+    }
+  ]
+}

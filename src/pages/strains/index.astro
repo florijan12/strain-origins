@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StrainExplorer from '../../components/StrainExplorer.astro';
+import { explorerItem } from '../../lib/cards';
+import { canonicalFrom } from '../../lib/paths';
+
+const strains = await getCollection('strains');
+const items = strains.map(explorerItem).sort((a, b) => a.name.localeCompare(b.name));
+const byStatus = items.reduce<Record<string, number>>((acc, item) => {
+  acc[item.lineageStatus] = (acc[item.lineageStatus] ?? 0) + 1;
+  return acc;
+}, {});
+
+const canonical = canonicalFrom(Astro.url.pathname, Astro.site);
+---
+
+<BaseLayout
+  title="Strain index — lineage, parents and terpenes | Strain Origins"
+  description="Every strain in the index with its lineage status, parents, dominant terpenes and origin. Filter by indica, sativa, hybrid or landrace."
+  canonical={canonical}
+>
+  <div class="wrap si-page">
+    <header class="si-head">
+      <span class="kicker">Index</span>
+      <h1>Strains, with their provenance attached</h1>
+      <p class="si-dek">
+        {items.length} entries. {byStatus.documented ?? 0} with breeder-published parentage,
+        {' '}{byStatus.reported ?? 0} reported, {byStatus.disputed ?? 0} disputed,
+        {' '}{byStatus.landrace ?? 0} landrace. A status is not a quality score — a landrace has no parents by
+        definition, and a disputed lineage can still be an excellent plant.
+      </p>
+    </header>
+
+    <StrainExplorer
+      items={items}
+      heading="All strains"
+      intro="Filter by lineage type or search a terpene, effect or breeder. Each card opens a page with the full ancestry graph, origin map and provenance table."
+      idPrefix="index"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .si-page { padding-top: 2.2rem; }
+  .si-head { max-width: 62ch; margin-bottom: 0.6rem; }
+  .si-head h1 { margin: 0.45rem 0 0.6rem; font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
+  .si-dek { font-size: 0.95rem; line-height: 1.65; color: var(--text-secondary); margin: 0; }
+  .si-page :global(.ex) { margin-top: 1.6rem; }
+</style>

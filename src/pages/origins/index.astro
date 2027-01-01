@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { canonicalFrom, url } from '../../lib/paths';
+
+const origins = await getCollection('origins');
+const files = [...origins].sort((a, b) => (a.data.publishedAt < b.data.publishedAt ? 1 : -1));
+const canonical = canonicalFrom(Astro.url.pathname, Astro.site);
+const fmt = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<BaseLayout
+  title="Origin files — long-form cannabis lineage research | Strain Origins"
+  description="Long-form lineage research on the strains behind modern cannabis: the accounts that disagree, the breeders who published their work, and the DNA evidence that complicates both."
+  canonical={canonical}
+>
+  <div class="oi">
+    <header class="oi-header">
+      <span class="kicker">Origin files</span>
+      <h1>What the record actually says</h1>
+      <p>
+        Each file takes one line or one breeder and follows it to the documents — or to the point where the
+        documents stop and memory takes over.
+      </p>
+    </header>
+
+    <ul class="oi-list">
+      {files.map((entry) => (
+        <li class="oi-item">
+          <a href={url(`/origins/${entry.id}/`)} class="oi-link">
+            <span class="oi-kicker">{entry.data.kicker ?? 'Origin file'}</span>
+            <h2>{entry.data.title}</h2>
+            <p>{entry.data.dek}</p>
+            <span class="oi-meta">
+              <time datetime={entry.data.publishedAt}>{fmt(entry.data.publishedAt)}</time>
+              <span aria-hidden="true">·</span>
+              {entry.data.readingTimeMinutes} min read
+              {entry.data.strains.length > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  {entry.data.strains.length} lineage {entry.data.strains.length === 1 ? 'graph' : 'graphs'}
+                </>
+              )}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .oi { max-width: var(--w-page); margin: 0 auto; padding: 2.2rem 20px 3rem; }
+  .oi-header { max-width: 60ch; margin-bottom: 2rem; }
+  .oi-header h1 { margin: 0.45rem 0 0.6rem; font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
+  .oi-header p { margin: 0; color: var(--text-secondary); font-size: 0.96rem; line-height: 1.65; }
+
+  .oi-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+  .oi-item { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+  .oi-item:hover { border-color: var(--border-strong); }
+  .oi-link { display: block; padding: 1.25rem 1.3rem 1.35rem; text-decoration: none; color: inherit; }
+  .oi-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-hybrid);
+  }
+  .oi-link h2 { margin: 0.45rem 0 0.5rem; font-size: 1.4rem; color: var(--text-primary); }
+  .oi-link:hover h2 { color: var(--accent-hybrid); }
+  .oi-link p { margin: 0 0 0.8rem; max-width: 78ch; font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); }
+  .oi-meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+</style>

@@ -1,0 +1,142 @@
+---
+/**
+ * StrainAtlas — the interactive island on a strain page.
+ * Receives the resolved ancestor subgraph from getStaticPaths, renders the
+ * lineage graph, the origin map and the terpene chart fully server-side, then
+ * wires the three together with ~40 lines of DOM toggling (no framework).
+ */
+import LineageTree from './LineageTree.astro';
+import OriginMap from './OriginMap.astro';
+import TerpeneChart from './TerpeneChart.astro';
+import type { SubgraphEntry, MapMarker, TerpeneProfile } from '../lib/types';
+import { treeProps } from '../lib/lineage';
+
+interface Props {
+  initialStrainId: string;
+  subgraph: Record<string, SubgraphEntry>;
+  caption?: string;
+}
+
+const { initialStrainId, subgraph, caption } = Astro.props;
+const entries = Object.values(subgraph);
+const { nodes, edges } = treeProps(subgraph);
+
+const profiles: TerpeneProfile[] = entries
+  .filter((e) => (e.terpenes?.length ?? 0) > 0)
+  .map((e) => ({ id: e.id, name: e.name, terpenes: e.terpenes!, note: e.terpeneNote }));
+
+const markers: MapMarker[] = entries
+  .filter((e) => typeof e.originRegion?.lat === 'number')
+  .map((e) => ({
+    id: e.id,
+    name: e.name,
+    lat: e.originRegion!.lat,
+    lon: e.originRegion!.lon,
+    regionLabel: e.originRegion?.label,
+    country: e.originRegion?.country,
+  }));
+
+const initial = subgraph[initialStrainId];
+const hasMap = markers.length > 0;
+const hasTerpenes = profiles.length > 0;
+---
+
+<section class="atlas" data-atlas aria-label="Interactive genetics atlas">
+  <div class="atlas-bar">
+    <span class="atlas-kicker">Genetics atlas</span>
+    <p class="atlas-hint">
+      Select any node in the graph to move the origin marker and switch the terpene profile. Arrow keys
+      move through nodes; Enter opens a node's details.
+    </p>
+  </div>
+
+  <LineageTree
+    nodes={nodes}
+    edges={edges}
+    focusId={initial?.id ?? initialStrainId}
+    caption={caption ?? 'Columns are generations. Solid edges are documented or landrace ancestry; dashed edges are claimed by a source but contradicted or unpublished.'}
+  />
+
+  {(hasMap || hasTerpenes) && (
+    <div class="atlas-grid">
+      {hasMap && (
+        <OriginMap
+          markers={markers}
+          activeId={initialStrainId}
+          caption="Dot grid built from Natural Earth country geometry at 2.5° resolution. Markers are origin regions, not grow locations."
+        />
+      )}
+      {hasTerpenes && (
+        <TerpeneChart profiles={profiles} activeId={initialStrainId} heading="Terpenes" />
+      )}
+    </div>
+  )}
+</section>
+
+<script>
+  type SelectDetail = { id: string; node: { name: string } };
+
+  document.querySelectorAll<HTMLElement>('[data-atlas]').forEach((root) => {
+    root.addEventListener('lineage:select', (event) => {
+      const detail = (event as CustomEvent<SelectDetail>).detail;
+      if (!detail?.id) return;
+
+      root.querySelectorAll<HTMLElement>('[data-profile]').forEach((el) => {
+        el.hidden = el.dataset.profile !== detail.id;
+      });
+
+      root.querySelectorAll<SVGGElement>('[data-marker]').forEach((el) => {
+        el.classList.toggle('is-active', el.dataset.marker === detail.id);
+        if (el.dataset.marker !== detail.id) return;
+        const coords = root.querySelector<HTMLElement>('[data-map-coords]');
+        const region = root.querySelector<HTMLElement>('[data-map-region]');
+        const title = root.querySelector<HTMLElement>('[data-map-title]');
+        if (coords) coords.textContent = el.dataset.coords ?? '';
+        if (region) region.textContent = el.dataset.region ?? '';
+        if (title) title.textContent = el.dataset.name ?? '';
+      });
+
+      const caption = root.querySelector<HTMLElement>('[data-terp-caption]');
+      if (caption) caption.textContent = `${detail.node.name} · representative profile`;
+    });
+  });
+</script>
+
+<style>
+  .atlas {
+    margin: 2.4rem 0 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .atlas-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+  }
+  .atlas-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-hybrid);
+  }
+  .atlas-hint {
+    margin: 0;
+    max-width: 68ch;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    text-align: right;
+  }
+  .atlas-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .atlas-grid { grid-template-columns: 1fr; }
+    .atlas-hint { text-align: left; }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { canonicalFrom, url } from '../lib/paths';
+
+const canonical = canonicalFrom(Astro.url.pathname, Astro.site);
+const sections = [
+  {
+    id: 'photos',
+    title: 'Photo policy',
+    body: [
+      'The grower photo archive publishes an image only when the person who took it has given permission in writing, and when that permission covers an editorial, non-commercial use on this site with a visible credit.',
+      'Every published image carries a PhotoCredit badge in the markup and on the page: the grower handle, the platform the grow log was posted on, and whether a permission record is on file. If an image has no recorded permission it does not go up, even when the photographer would probably not mind.',
+      'Use the submit form to send a pheno photo. Submitting an image is not the same as granting permission: we confirm in writing before publishing, and we will not publish derivatives (crops, edits, generated variants) beyond the credit you agree to.',
+    ],
+  },
+  {
+    id: 'sources',
+    title: 'Lineage and source policy',
+    body: [
+      'A lineage claim is published with an attribution to the record that makes it. Where two sources conflict, both are shown. Where a breeder has published a cross, the entry is graded “documented”. Where a database repeats a cross nobody published, it is graded “reported” and drawn with a dashed edge.',
+      'No parentage is inferred from appearance, from a name, or from a terpene profile. If the record stops, the entry says so — Nepali OG is the worked example on this site: its child is documented, its own parents are not.',
+      'Corrections are welcome and are logged in the article metadata. If a breeder publishes a pedigree that contradicts an entry here, the entry is changed and the old claim is retained in the provenance table rather than deleted.',
+    ],
+  },
+  {
+    id: 'affiliate',
+    title: 'Affiliate disclosure',
+    body: [
+      'Seed links on this site may be affiliate links, marked in the markup with rel="sponsored" and labelled “Affiliate” on the card. Where a link is a plain reference to a breeder listing or strain page, it is marked rel="nofollow" and labelled “Reference listing”.',
+      'Affiliate status never changes what is listed, how a strain is described, or whether a disputed lineage is published as disputed. Nobody can pay to have a lineage claim upgraded, and no seed seller reviews an entry before it goes live.',
+    ],
+  },
+  {
+    id: 'editorial',
+    title: 'Editorial standard',
+    body: [
+      'Claims about effects are attributed to reported use, not presented as pharmacology. Claims about cannabinoid percentages are ranges, because they are measured per batch and per lab. Terpene panels are labelled as representative profiles and the decimals are never the point — the ranking is.',
+      'The site does not sell cannabis, does not link to dispensaries for purchase, and does not provide medical advice.',
+    ],
+  },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Photo, source and affiliate policy',
+  url: canonical,
+  description: 'How photographs, lineage claims and seed links are sourced, credited and disclosed on Strain Origins.',
+};
+---
+
+<BaseLayout
+  title="Photo, source and affiliate policy | Strain Origins"
+  description="How photographs, lineage claims and seed links are sourced, credited and disclosed on Strain Origins."
+  canonical={canonical}
+  schema={schema}
+>
+  <div class="pol">
+    <header class="pol-head">
+      <span class="kicker">Policy</span>
+      <h1>Credit, provenance and money</h1>
+      <p>
+        Three things on a genetics site are easy to fake: a photograph, a pedigree and a recommendation. These are the
+        rules that keep each of them attributable.
+      </p>
+    </header>
+
+    <nav class="pol-nav" aria-label="Policy sections">
+      {sections.map((section) => (
+        <a href={`#${section.id}`}>{section.title}</a>
+      ))}
+    </nav>
+
+    {sections.map((section) => (
+      <section id={section.id} aria-labelledby={`${section.id}-heading`}>
+        <h2 id={`${section.id}-heading`}>{section.title}</h2>
+        {section.body.map((paragraph) => <p>{paragraph}</p>)}
+      </section>
+    ))}
+
+    <div class="pol-cta">
+      <a href={url('/submit-photo/')} class="btn-primary">Submit a credited photo</a>
+      <a href={url('/origins/')} class="btn-ghost">Read an origin file</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .pol { max-width: 760px; margin: 0 auto; padding: 2.2rem 20px 3rem; }
+  .pol-head { margin-bottom: 1.6rem; }
+  .pol-head h1 { margin: 0.45rem 0 0.7rem; font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
+  .pol-head p { margin: 0; color: var(--text-secondary); font-size: 1rem; line-height: 1.65; }
+  .pol-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.9rem 0 1.2rem; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); margin-bottom: 1.6rem; }
+  .pol-nav a {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 0.25rem 0.6rem;
+  }
+  .pol-nav a:hover { color: var(--accent-hybrid); border-color: var(--border-strong); }
+  section { margin-bottom: 1.9rem; }
+  section h2 { font-size: 1.28rem; margin: 0 0 0.6rem; }
+  section p { margin: 0 0 0.85rem; font-size: 0.94rem; line-height: 1.7; color: #cfdad4; }
+  .pol-cta { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 2.2rem; padding-top: 1.4rem; border-top: 1px solid var(--border-subtle); }
+</style>

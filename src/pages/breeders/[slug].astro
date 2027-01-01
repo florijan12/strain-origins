@@ -1,0 +1,128 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { canonicalFrom, url } from '../../lib/paths';
+import { explorerItem } from '../../lib/cards';
+
+export async function getStaticPaths() {
+  const breeders = await getCollection('breeders');
+  return breeders.map((entry) => ({ params: { slug: entry.id }, props: { id: entry.id } }));
+}
+
+const { id } = Astro.props as { id: string };
+const breeder = await getEntry('breeders', id);
+if (!breeder) throw new Error(`Breeder ${id} not found`);
+
+const strains = await getCollection('strains');
+const releases = strains.filter((s) => s.data.breeder?.id === id).map(explorerItem);
+const canonical = canonicalFrom(Astro.url.pathname, Astro.site);
+---
+
+<BaseLayout
+  title={`${breeder.data.name} — catalogue and lineage | Strain Origins`}
+  description={breeder.data.summary}
+  canonical={canonical}
+>
+  <div class="bp">
+    <nav class="bp-crumbs" aria-label="Breadcrumb">
+      <a href={url('/')}>Home</a>
+      <span aria-hidden="true">/</span>
+      <a href={url('/strains/')}>Strains</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{breeder.data.name}</span>
+    </nav>
+
+    <header class="bp-head">
+      <span class="kicker">Breeder</span>
+      <h1>{breeder.data.name}</h1>
+      <p class="bp-meta">
+        {[breeder.data.country, breeder.data.activeSince ? `active since ${breeder.data.activeSince}` : null]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
+      <p class="bp-summary">{breeder.data.summary}</p>
+      {breeder.data.url && (
+        <a class="bp-site" href={breeder.data.url} target="_blank" rel="noopener noreferrer">
+          Breeder listing ↗
+        </a>
+      )}
+    </header>
+
+    {breeder.data.ethos.length > 0 && (
+      <section class="bp-ethos" aria-labelledby="ethos-heading">
+        <h2 id="ethos-heading">How this catalogue works</h2>
+        <ul>
+          {breeder.data.ethos.map((line) => <li>{line}</li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="bp-strains" aria-labelledby="releases-heading">
+      <h2 id="releases-heading">Entries in this archive</h2>
+      {releases.length === 0 ? (
+        <p class="bp-empty">No strain entries reference this breeder yet.</p>
+      ) : (
+        <ul>
+          {releases.map((release) => (
+            <li>
+              <a href={release.href}>{release.name}</a>
+              <span class="bp-meta-inline">
+                {release.type}
+                {release.parents.length > 0 ? ` · ${release.parents.length} parent${release.parents.length > 1 ? 's' : ''}` : ' · root line'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    {breeder.data.sources.length > 0 && (
+      <section class="bp-sources" aria-labelledby="bp-sources-heading">
+        <h2 id="bp-sources-heading">Sources</h2>
+        <ol>
+          {breeder.data.sources.map((source) => (
+            <li>
+              <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+              {source.publisher && <span> — {source.publisher}</span>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .bp { max-width: 900px; margin: 0 auto; padding: 1.4rem 20px 3rem; }
+  .bp-crumbs { display: flex; flex-wrap: wrap; gap: 0.45rem; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.4rem; }
+  .bp-crumbs a { color: var(--text-secondary); text-decoration: none; }
+  .bp-crumbs a:hover { color: var(--accent-hybrid); }
+  .bp-head { max-width: 62ch; }
+  .bp-head h1 { margin: 0.45rem 0 0.35rem; font-size: clamp(1.9rem, 3.6vw, 2.5rem); }
+  .bp-meta { margin: 0 0 0.9rem; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+  .bp-summary { margin: 0 0 0.9rem; font-size: 0.96rem; line-height: 1.65; color: var(--text-secondary); }
+  .bp-site { font-size: 0.84rem; font-weight: 600; text-decoration: none; }
+  .bp-ethos { margin-top: 2.2rem; }
+  .bp-ethos h2,
+  .bp-strains h2,
+  .bp-sources h2 { font-size: 1.2rem; margin: 0 0 0.7rem; }
+  .bp-ethos ul { margin: 0; padding-left: 1.1rem; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; }
+  .bp-ethos li { margin-bottom: 0.4rem; }
+  .bp-strains { margin-top: 2.2rem; }
+  .bp-strains ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .bp-strains li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+  }
+  .bp-strains a { font-weight: 600; text-decoration: none; }
+  .bp-meta-inline { font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .bp-empty { font-size: 0.88rem; color: var(--text-muted); }
+  .bp-sources { margin-top: 2.2rem; }
+  .bp-sources ol { margin: 0; padding-left: 1.1rem; font-size: 0.84rem; color: var(--text-secondary); }
+</style>

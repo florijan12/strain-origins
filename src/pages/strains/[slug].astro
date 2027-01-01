@@ -1,0 +1,515 @@
+---
+/**
+ * /strains/<slug>/ — one static page per JSON file in src/content/strains/.
+ *
+ * Routing: one entry per strain, no manual registration.
+ * Data: the page receives only the ancestor subgraph it needs (not the whole
+ * catalogue), so the tree HTML stays proportional to the lineage, not the DB.
+ * Output: FAQ + Article + BreadcrumbList structured data, prerendered.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StrainAtlas from '../../components/StrainAtlas.astro';
+import RelatedSeeds from '../../components/RelatedSeeds.astro';
+import PhotoCredit from '../../components/PhotoCredit.astro';
+import { canonicalFrom, url } from '../../lib/paths';
+import type { SubgraphEntry } from '../../lib/types';
+import { collectAncestors, strainMapOf, type StrainEntry } from '../../lib/lineage';
+
+export async function getStaticPaths() {
+  const allStrains = await getCollection('strains');
+  const strainMap = strainMapOf(allStrains);
+
+  return allStrains.map((strain) => ({
+    params: { slug: strain.id },
+    props: { strain, subgraph: Object.fromEntries(collectAncestors(strain.id, strainMap)) },
+  }));
+}
+
+const { strain, subgraph } = Astro.props as {
+  strain: StrainEntry;
+  subgraph: Record<string, SubgraphEntry>;
+};
+const { data } = strain;
+
+const originArticle = data.originArticle ? await getEntry(data.originArticle) : undefined;
+const breederEntry = data.breeder ? await getEntry(data.breeder) : null;
+const parentEntries = await Promise.all(data.parents.map((parent) => getEntry(parent)));
+const parents = parentEntries.filter((p): p is StrainEntry => Boolean(p));
+
+const typeLabel = data.type.replace('-dominant', '-dominant');
+const statusCopy: Record<string, string> = {
+  documented: 'Parentage published by the breeder',
+  reported: 'Parentage reported by sources, not published by a breeder',
+  disputed: 'Parentage contested between published accounts',
+  landrace: 'Landrace population — no breeder cross',
+  unknown: 'No verified parentage',
+};
+const lineageStatus = data.lineageStatus ?? 'reported';
+
+const pageTitle = `${data.name} — lineage, origins and terpenes | Strain Origins`;
+const metaDescription = `${data.name}: ${data.originRegion.label}. Genetic parents, ${data.terpenes
+  .slice(0, 3)
+  .map((t) => t.name)
+  .join(', ')} terpene profile, and related seed lines.`;
+const canonical = canonicalFrom(Astro.url.pathname, Astro.site);
+
+const parentText = parents.length > 0
+  ? `${parents.map((p) => p.data.name).join(' × ')}`
+  : `a ${data.type} line${data.originRegion?.label ? ` from ${data.originRegion.label}` : ''}`;
+
+const faqItems = [
+  {
+    question: `What are the parent strains of ${data.name}?`,
+    answer: parents.length
+      ? `${data.name} is recorded as ${parentText}${data.breederName ? `, released or maintained by ${data.breederName}` : ''}. Lineage status: ${statusCopy[lineageStatus].toLowerCase()}.`
+      : `${data.name} has no published parents: it is treated as ${data.lineageStatus === 'landrace' ? 'a landrace population' : 'a root of its family tree'}. ${statusCopy[lineageStatus]}.`,
+  },
+  {
+    question: `What are the dominant terpenes in ${data.name}?`,
+    answer: data.terpenes.length
+      ? `${data.terpenes.slice(0, 4).map((t) => `${t.name}${t.aromaNote ? ` (${t.aromaNote})` : ''}`).join(', ')}. Percentages vary by cut, harvest window and lab.`
+      : `No representative terpene panel is published for ${data.name} yet.`,
+  },
+  ...data.faq,
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: pageTitle,
+  description: metaDescription,
+  url: canonical,
+  mainEntityOfPage: canonical,
+  about: {
+    '@type': 'Thing',
+    name: data.name,
+    description: data.summary,
+  },
+  ...(data.breederName ? { author: { '@type': 'Organization', name: data.breederName } } : {}),
+  publisher: { '@type': 'Organization', name: 'Strain Origins' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalFrom('/', Astro.site) },
+    { '@type': 'ListItem', position: 2, name: 'Strains', item: canonicalFrom(url('/strains/'), Astro.site) },
+    { '@type': 'ListItem', position: 3, name: data.name, item: canonical },
+  ],
+};
+---
+
+<BaseLayout title={pageTitle} description={metaDescription} canonical={canonical} schema={[articleSchema, faqSchema, breadcrumbSchema]}>
+  <div class="st-page">
+    <nav class="st-breadcrumbs" aria-label="Breadcrumb">
+      <a href={url('/')}>Home</a>
+      <span aria-hidden="true">/</span>
+      <a href={url('/strains/')}>Strains</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{data.name}</span>
+    </nav>
+
+    <header class="st-hero">
+      <div class="st-hero-top">
+        <span class="pill" data-type={data.type}>{typeLabel}</span>
+        <span class="st-era">{data.era}</span>
+      </div>
+
+      <h1>{data.name}<span class="st-h1-sub">lineage &amp; origins</span></h1>
+
+      <p class="st-breeder-line">
+        {breederEntry ? (
+          <a href={url(`/breeders/${breederEntry.id}/`)}>{data.breederName}</a>
+        ) : (
+          <strong>{data.breederName}</strong>
+        )}
+        {' · '}
+        {data.originRegion.label}
+      </p>
+
+      <p class="st-summary">{data.summary}</p>
+
+      <dl class="st-facts">
+        {data.thc && (
+          <div>
+            <dt>THC</dt>
+            <dd>{data.thc.min}–{data.thc.max}%</dd>
+          </div>
+        )}
+        {data.cbd && data.cbd.max > 0 && (
+          <div>
+            <dt>CBD</dt>
+            <dd>{data.cbd.min}–{data.cbd.max}%</dd>
+          </div>
+        )}
+        {data.floweringDays && (
+          <div>
+            <dt>Flowering</dt>
+            <dd>{data.floweringDays.min}–{data.floweringDays.max} days</dd>
+          </div>
+        )}
+        {data.difficulty && (
+          <div>
+            <dt>Difficulty</dt>
+            <dd>{data.difficulty}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Lineage</dt>
+          <dd data-lineage-status={lineageStatus}>{statusCopy[lineageStatus]}</dd>
+        </div>
+      </dl>
+
+      {parents.length > 0 && (
+        <div class="st-cross-banner">
+          <span class="st-cross-label">Genetic cross</span>
+          <div class="st-cross-links">
+            {parents.map((parent, index) => (
+              <>
+                <a href={url(`/strains/${parent.id}/`)} class="st-parent-link">{parent.data.name}</a>
+                {index < parents.length - 1 && <span class="st-times" aria-hidden="true">×</span>}
+              </>
+            ))}
+          </div>
+        </div>
+      )}
+    </header>
+
+    <StrainAtlas initialStrainId={strain.id} subgraph={subgraph} />
+
+    <section class="st-provenance" aria-labelledby="provenance-heading">
+      <div class="st-section-head">
+        <h2 id="provenance-heading">Where this lineage comes from</h2>
+        <p>{data.lineageNote ?? statusCopy[lineageStatus]}</p>
+      </div>
+
+      {data.parentEvidence.length > 0 && (
+        <div class="st-evidence">
+          <table>
+            <caption class="sr-only">Parentage claims recorded for {data.name}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Claimed parent</th>
+                <th scope="col">What the source says</th>
+                <th scope="col">Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.parentEvidence.map((row) => (
+                <tr>
+                  <td><code>{row.parent}</code></td>
+                  <td>{row.claim}</td>
+                  <td>{row.source ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {data.sources.length > 0 && (
+        <div class="st-sources">
+          <span class="st-sources-label">Sources</span>
+          <ol>
+            {data.sources.map((source) => (
+              <li>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                {source.publisher && <span class="st-source-pub"> — {source.publisher}</span>}
+                {source.note && <span class="st-source-note">{source.note}</span>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </section>
+
+    {originArticle && (
+      <section class="st-story-callout">
+        <div>
+          <span class="st-callout-kicker">Deep-dive origin story</span>
+          <h2>{originArticle.data.title}</h2>
+          <p>{originArticle.data.dek}</p>
+        </div>
+        <a href={url(`/origins/${originArticle.id}/`)} class="btn-primary">
+          Read the history ({originArticle.data.readingTimeMinutes} min) →
+        </a>
+      </section>
+    )}
+
+    {(data.effects.length > 0 || data.flavors.length > 0) && (
+      <section class="st-chips-section" aria-labelledby="effects-heading">
+        <h2 id="effects-heading" class="sr-only">Reported effects and flavours</h2>
+        <div class="st-chip-row">
+          <span class="st-chip-label">Reported effects</span>
+          {data.effects.map((effect) => <span class="chip">{effect}</span>)}
+        </div>
+        <div class="st-chip-row">
+          <span class="st-chip-label">Flavour</span>
+          {data.flavors.map((flavor) => <span class="chip">{flavor}</span>)}
+        </div>
+      </section>
+    )}
+
+    {data.relatedSeeds.length > 0 && <RelatedSeeds seeds={data.relatedSeeds} strainName={data.name} />}
+
+    <section class="st-photos" aria-labelledby="photos-heading">
+      <div class="st-section-head st-photos-head">
+        <div>
+          <h2 id="photos-heading">Grower photo archive</h2>
+          <p>Published only with a recorded permission; every image carries its credit.</p>
+        </div>
+        <a href={url(`/submit-photo/?strain=${strain.id}`)} class="btn-ghost">Submit a credited photo</a>
+      </div>
+
+      {data.photos.length > 0 ? (
+        <div class="st-photo-grid">
+          {data.photos.map((photo) => (
+            <figure class="st-photo-card">
+              <img src={photo.src} alt={photo.alt} width="960" height="640" loading="lazy" decoding="async" />
+              <figcaption>
+                <PhotoCredit
+                  handle={photo.creditHandle}
+                  url={photo.creditUrl}
+                  platform={photo.sourcePlatform}
+                  kind={photo.creditRole}
+                  permissionOnFile={photo.permissionOnFile}
+                  license={photo.license}
+                  size="sm"
+                />
+                {photo.sourceUrl && (
+                  <a href={photo.sourceUrl} class="st-growlog" target="_blank" rel="noopener noreferrer nofollow">
+                    Grow log ↗
+                  </a>
+                )}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <div class="st-empty-photos">
+          <p>No permissioned photos archived for {data.name} yet. The archive does not republish images without written consent.</p>
+          <a href={url(`/submit-photo/?strain=${strain.id}`)}>Submit your pheno with attribution →</a>
+        </div>
+      )}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .st-page { max-width: var(--w-page); margin: 0 auto; padding: 1.4rem 20px 3rem; }
+
+  .st-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 1.1rem;
+  }
+  .st-breadcrumbs a { color: var(--text-secondary); text-decoration: none; }
+  .st-breadcrumbs a:hover { color: var(--accent-hybrid); }
+
+  .st-hero { margin-bottom: 0.4rem; }
+  .st-hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; margin-bottom: 0.5rem; }
+  .st-era { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.03em; color: var(--text-muted); }
+
+  .st-hero h1 { margin: 0 0 0.4rem; font-size: clamp(2rem, 4.2vw, 2.9rem); }
+  .st-h1-sub {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .st-breeder-line { margin: 0 0 0.9rem; font-size: 0.9rem; color: var(--text-secondary); }
+  .st-breeder-line strong { color: var(--text-primary); font-weight: 600; }
+  .st-summary { max-width: 76ch; margin: 0 0 1.2rem; font-size: 1rem; line-height: 1.65; color: #c9d6cf; }
+
+  .st-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+  }
+  .st-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.5rem 0.75rem;
+    min-width: 108px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+  }
+  .st-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .st-facts dd { margin: 0; font-size: 0.82rem; color: var(--text-primary); }
+  .st-facts dd[data-lineage-status='disputed'],
+  .st-facts dd[data-lineage-status='unknown'] { color: #fca5a5; }
+  .st-facts dd[data-lineage-status='documented'] { color: var(--accent-hybrid); }
+  .st-facts dd[data-lineage-status='landrace'] { color: var(--accent-landrace); }
+
+  .st-cross-banner {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.85rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+  .st-cross-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .st-cross-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+  .st-parent-link {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    padding: 0.24rem 0.62rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .st-parent-link:hover { border-color: var(--accent-hybrid); color: var(--text-primary); }
+  .st-times { color: var(--text-muted); font-weight: 700; }
+
+  .st-provenance { margin-top: 2.6rem; }
+  .st-section-head h2 { margin: 0 0 0.3rem; font-size: 1.35rem; }
+  .st-section-head p { margin: 0 0 1.1rem; max-width: 74ch; font-size: 0.88rem; color: var(--text-secondary); }
+
+  .st-evidence { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+  .st-evidence table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 560px; }
+  .st-evidence th,
+  .st-evidence td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+  .st-evidence tr:last-child td { border-bottom: 0; }
+  .st-evidence th {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--bg-inset);
+  }
+  .st-evidence td { color: var(--text-secondary); line-height: 1.5; }
+  .st-evidence td:first-child { white-space: nowrap; }
+  .st-evidence code { color: var(--accent-hybrid); font-size: 0.76rem; }
+
+  .st-sources { margin-top: 1.1rem; }
+  .st-sources-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+  .st-sources ol { margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: var(--text-secondary); }
+  .st-sources li { margin-bottom: 0.35rem; }
+  .st-source-pub { color: var(--text-muted); }
+  .st-source-note { display: block; color: var(--text-muted); font-size: 0.74rem; }
+
+  .st-story-callout {
+    margin-top: 2.2rem;
+    padding: 1.25rem 1.4rem;
+    background: linear-gradient(135deg, #101815 0%, #15241d 100%);
+    border: 1px solid #2b4438;
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .st-callout-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-hybrid);
+  }
+  .st-story-callout h2 { margin: 0.3rem 0; font-size: 1.15rem; }
+  .st-story-callout p { margin: 0; max-width: 58ch; font-size: 0.85rem; color: var(--text-secondary); }
+
+  .st-chips-section { margin-top: 2rem; display: grid; gap: 0.5rem; }
+  .st-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .st-chip-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    min-width: 118px;
+  }
+
+  .st-photos { margin-top: 2.6rem; }
+  .st-photos-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .st-photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+  .st-photo-card {
+    margin: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .st-photo-card img { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .st-photo-card figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+  }
+  .st-growlog { font-size: 0.74rem; color: var(--accent-hybrid); text-decoration: none; }
+  .st-empty-photos {
+    padding: 1.6rem;
+    text-align: center;
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+  }
+  .st-empty-photos p { margin: 0 0 0.5rem; max-width: 62ch; margin-inline: auto; }
+  .st-empty-photos a { font-weight: 600; text-decoration: none; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

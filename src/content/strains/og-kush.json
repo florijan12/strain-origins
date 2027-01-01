@@ -1,0 +1,169 @@
+{
+  "name": "OG Kush",
+  "aliases": [
+    "OG",
+    "Original OG",
+    "Kush"
+  ],
+  "type": "hybrid",
+  "era": "Mid-1990s — Florida cutting, Los Angeles debut",
+  "breederName": "Unrecorded — no breeder of record",
+  "originArticle": "history-of-og-kush",
+  "originRegion": {
+    "label": "Florida → Los Angeles (disputed)",
+    "country": "United States",
+    "region": "South Florida and Los Angeles",
+    "lat": 34.0522,
+    "lon": -118.2437,
+    "note": "Every published account agrees the clone moved from Florida to Los Angeles in the mid-1990s. None agrees on where it was made."
+  },
+  "summary": "OG Kush is a clone-only hybrid with no written breeding record, which is why it has three published pedigrees instead of one. The version printed on most strain databases — Chemdawg crossed to Hindu Kush — is a consensus of catalogues, not a document. What is not disputed is the outcome: a compact, resin-soaked plant whose terpene profile (myrcene, limonene, caryophyllene) became the reference point for an entire decade of American breeding.",
+  "lineageStatus": "disputed",
+  "lineageNote": "Treat the tree below as a map of claims, not a pedigree. Dashed edges mark parentage that one source asserts and another contradicts.",
+  "parents": [
+    "chemdawg",
+    "hindu-kush"
+  ],
+  "parentEvidence": [
+    {
+      "parent": "chemdawg",
+      "claim": "Chemdawg × Hindu Kush, the parent graph printed by Leafly and most seed catalogues.",
+      "source": "Leafly"
+    },
+    {
+      "parent": "hindu-kush",
+      "claim": "The Kush half of the same graph; also appears as 'Hindu/Pakistani Kush' in Weedmaps' text.",
+      "source": "Weedmaps"
+    },
+    {
+      "parent": "Emerald Triangle (unnamed female)",
+      "claim": "Marty 'TK' Calabrese: an accidental 1991 South Florida pollination of an Emerald Triangle female by pollen from Neville's 1989 Amsterdam Hindu Kush seeds — the cross that also produced Triangle Kush.",
+      "source": "SeedFinder clone-only dossier"
+    },
+    {
+      "parent": "Lemon Thai",
+      "claim": "Chemdawg × (Lemon Thai × Old World Pakistani Kush), per Kailua Kid's account of a Sunset Beach, California cross.",
+      "source": "SeedFinder clone-only dossier"
+    }
+  ],
+  "terpenes": [
+    {
+      "name": "Myrcene",
+      "pct": 0.62,
+      "aromaNote": "earthy, resinous, ripe mango",
+      "role": "dominant"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.41,
+      "aromaNote": "citrus peel",
+      "role": "dominant"
+    },
+    {
+      "name": "Caryophyllene",
+      "pct": 0.36,
+      "aromaNote": "black pepper",
+      "role": "supporting"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.18,
+      "aromaNote": "pine needles",
+      "role": "supporting"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.12,
+      "aromaNote": "floral, lavender",
+      "role": "trace"
+    },
+    {
+      "name": "Humulene",
+      "pct": 0.07,
+      "aromaNote": "hops, dry wood",
+      "role": "trace"
+    }
+  ],
+  "terpeneNote": "Representative profile assembled from published lab summaries. Absolute percentages move with cut, harvest window and lab method — read the ranking, not the decimals.",
+  "effects": [
+    "Relaxed",
+    "Euphoric",
+    "Happy",
+    "Hungry",
+    "Focused"
+  ],
+  "flavors": [
+    "Earthy",
+    "Pine",
+    "Citrus",
+    "Pepper"
+  ],
+  "thc": {
+    "min": 19,
+    "max": 28
+  },
+  "cbd": {
+    "min": 0,
+    "max": 0.3
+  },
+  "floweringDays": {
+    "min": 56,
+    "max": 63
+  },
+  "difficulty": "moderate",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Goji OG",
+      "breederName": "Bodhi Seeds",
+      "cross": "Nepali OG × Snow Lotus",
+      "seedType": "Regular",
+      "note": "The other route into the OG family: a Nepali-working of the Kush line rather than the Florida clone.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Goji_OG/Bodhi_Seeds/"
+    },
+    {
+      "name": "Hindu Kush",
+      "breederName": "Landrace population, Hindu Kush range",
+      "cross": "Open-pollinated landrace",
+      "seedType": "Regular",
+      "note": "The Kush half of the most-repeated OG pedigree: short, hash-heavy, cold-hardy.",
+      "listingUrl": "https://www.leafly.com/strains/hindu-kush"
+    },
+    {
+      "name": "Chemdawg",
+      "breederName": "Unrecorded — 1991 bagseed line",
+      "cross": "Unknown (bagseed of '91 Chemdawg)",
+      "seedType": "Regular / S1",
+      "note": "The other half of the catalogue consensus, and the ancestor of Sour Diesel.",
+      "listingUrl": "https://www.leafly.com/strains/chemdawg"
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is OG Kush a hybrid or an indica?",
+      "answer": "Hybrid, and not a stable one: OG Kush is a clone, so its 'indica/sativa' label is convenience rather than genetics. Peer-reviewed genotyping of commercially sold OG Kush found samples under the same name can be as genetically distant as differently named cultivars."
+    },
+    {
+      "question": "Why do sources disagree about OG Kush's parents?",
+      "answer": "The clone left Florida without documentation. Leafly, Weedmaps, SeedFinder and the Florida participants each publish a different account, and none is backed by a contemporaneous breeding record."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OG Kush strain profile",
+      "url": "https://www.leafly.com/strains/og-kush",
+      "publisher": "Leafly"
+    },
+    {
+      "title": "OG Kush genetics: competing parent accounts and cuts",
+      "url": "https://ogkushstrain.net/genetics/",
+      "publisher": "ogkushstrain.net",
+      "note": "Compares Leafly, Weedmaps, SeedFinder and first-hand Florida accounts side by side."
+    },
+    {
+      "title": "Cannabis labelling is associated with genetic variation in terpene synthase genes",
+      "url": "https://doi.org/10.1038/s41477-021-01003-y",
+      "publisher": "Nature Plants 7, 1330–1334 (2021)"
+    }
+  ]
+}

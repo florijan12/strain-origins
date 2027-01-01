@@ -1,0 +1,611 @@
+---
+/**
+ * LineageTree — server-rendered SVG pedigree graph with a no-framework island.
+ * Layout (depth columns + barycentre ordering) is computed at build time, so the
+ * graph is complete in the HTML: no JS, no layout shift, fully crawlable.
+ */
+import { url } from '../lib/paths';
+import type { TreeEdge, TreeNode } from '../lib/types';
+
+interface Props {
+  nodes: TreeNode[];
+  edges: TreeEdge[];
+  focusId: string;
+  caption?: string;
+  compact?: boolean;
+}
+
+const { nodes, edges, focusId, caption, compact = false } = Astro.props;
+
+const nodeById = new Map(nodes.map((n) => [n.id, n]));
+const parentMap = new Map<string, string[]>();
+for (const e of edges) {
+  if (!nodeById.has(e.from) || !nodeById.has(e.to)) continue;
+  parentMap.set(e.to, [...(parentMap.get(e.to) ?? []), e.from]);
+}
+
+/* ---- depth (generation) ------------------------------------------------- */
+const depthMemo = new Map<string, number>();
+function depthOf(id: string, stack = new Set<string>()): number {
+  if (depthMemo.has(id)) return depthMemo.get(id)!;
+  const parents = parentMap.get(id) ?? [];
+  if (parents.length === 0 || stack.has(id)) {
+    depthMemo.set(id, 0);
+    return 0;
+  }
+  stack.add(id);
+  const d = 1 + Math.max(...parents.map((p) => depthOf(p, stack)));
+  stack.delete(id);
+  depthMemo.set(id, d);
+  return d;
+}
+
+/* ---- columns ------------------------------------------------------------ */
+const maxDepth = Math.max(0, ...nodes.map((n) => depthOf(n.id)));
+const columns: string[][] = Array.from({ length: maxDepth + 1 }, () => []);
+for (const n of nodes) columns[depthOf(n.id)].push(n.id);
+
+/* two barycentre passes: pull parents toward their children, then back */
+const rowIndex = new Map<string, number>();
+const indexColumn = (col: number) => columns[col].forEach((id, i) => rowIndex.set(id, i));
+
+const meanOf = (ids: string[], fallback: number) => {
+  const vals = ids.map((id) => rowIndex.get(id)).filter((v): v is number => v !== undefined);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : fallback;
+};
+
+columns.forEach((_, c) => indexColumn(c));
+for (let pass = 0; pass < 2; pass++) {
+  for (let c = columns.length - 2; c >= 0; c--) {
+    const fallback = (columns[c].length - 1) / 2;
+    columns[c].sort((a, b) => meanOf(childIds(b), fallback) - meanOf(childIds(a), fallback));
+    indexColumn(c);
+  }
+  for (let c = 1; c < columns.length; c++) {
+    const fallback = (columns[c].length - 1) / 2;
+    columns[c].sort((a, b) => meanOf(parentMap.get(a) ?? [], fallback) - meanOf(parentMap.get(b) ?? [], fallback));
+    indexColumn(c);
+  }
+}
+
+function childIds(id: string): string[] {
+  return edges.filter((e) => e.from === id).map((e) => e.to);
+}
+
+/* ---- geometry ----------------------------------------------------------- */
+const NODE_W = 152;
+const NODE_H = 46;
+const GAP_X = 54;
+const GAP_Y = 12;
+const PAD_X = 12;
+const PAD_Y = compact ? 14 : 16;
+
+const maxRows = Math.max(...columns.map((c) => c.length));
+const stackHeight = (n: number) => n * NODE_H + Math.max(0, n - 1) * 13;
+const canvasH = Math.max(120, PAD_Y * 2 + stackHeight(maxRows));
+const canvasW = PAD_X * 2 + columns.length * NODE_W + Math.max(0, columns.length - 1) * GAP_X;
+
+interface Placed {
+  id: string;
+  node: TreeNode;
+  x: number;
+  y: number;
+  cx: number;
+  cy: number;
+  lines: string[];
+  col: number;
+}
+
+function wrap(name: string, max = 17): string[] {
+  if (name.length <= max) return [name];
+  const words = name.split(' ');
+  const lines: string[] = [];
+  let line = '';
+  for (const w of words) {
+    if (!line) line = w;
+    else if (`${line} ${w}`.length <= max) line += ` ${w}`;
+    else {
+      lines.push(line);
+      line = w;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length > 2) return [lines[0], `${lines.slice(1).join(' ').slice(0, max - 1)}…`];
+  return lines;
+}
+
+const placed: Placed[] = [];
+const pos = new Map<string, Placed>();
+columns.forEach((col, ci) => {
+  const offset = (canvasH - PAD_Y * 2 - stackHeight(col.length)) / 2;
+  col.forEach((id, ri) => {
+    const node = nodeById.get(id)!;
+    const x = PAD_X + ci * (NODE_W + GAP_X);
+    const y = PAD_Y + offset + ri * (NODE_H + 13);
+    const p: Placed = { id, node, x, y, cx: x + NODE_W, cy: y + NODE_H / 2, lines: wrap(node.name), col: ci };
+    placed.push(p);
+    pos.set(id, p);
+  });
+});
+
+const drawnEdges = edges
+  .filter((e) => pos.has(e.from) && pos.has(e.to))
+  .map((e) => {
+    const a = pos.get(e.from)!;
+    const b = pos.get(e.to)!;
+    const dx = Math.max(24, (b.x - a.cx) * 0.55);
+    return {
+      from: e.from,
+      to: e.to,
+      d: `M${a.cx} ${a.cy} C${a.cx + dx} ${a.cy} ${b.x - dx} ${b.cy} ${b.x} ${b.cy}`,
+      dashed: ['reported', 'disputed', 'unknown'].includes((nodeById.get(e.to)?.status ?? '').toLowerCase()),
+    };
+  });
+
+const accent = (type: string) => {
+  const t = type.toLowerCase();
+  if (t.includes('indica')) return 'var(--accent-indica)';
+  if (t.includes('sativa')) return 'var(--accent-sativa)';
+  if (t.includes('landrace')) return 'var(--accent-landrace)';
+  return 'var(--accent-hybrid)';
+};
+
+const colLabel = (ci: number) => {
+  const fromEnd = maxDepth - ci;
+  if (fromEnd === 0) return 'selected';
+  if (fromEnd === 1) return 'parents';
+  if (fromEnd === 2) return 'grandparents';
+  if (fromEnd === 3) return 'great-grandparents';
+  return 'founders';
+};
+
+const statusLabel: Record<string, string> = {
+  documented: 'Documented',
+  reported: 'Reported',
+  disputed: 'Disputed',
+  landrace: 'Landrace',
+  unknown: 'Unknown',
+};
+
+const focus = nodeById.get(focusId) ?? nodes[0];
+const focusParents = (parentMap.get(focus.id) ?? []).map((id) => nodeById.get(id)?.name ?? id);
+
+const payload = {
+  nodes: Object.fromEntries(
+    placed.map((p) => [
+      p.id,
+      {
+        id: p.id,
+        name: p.node.name,
+        type: p.node.type,
+        era: p.node.era ?? '',
+        breederName: (p.node.breederName ?? '').toLowerCase().startsWith('landrace') ? '' : p.node.breederName ?? '',
+        status: statusLabel[(p.node.status ?? 'reported').toLowerCase()] ?? p.node.status ?? '',
+        summary: p.node.summary ?? '',
+        region: [p.node.regionLabel, p.node.country].filter(Boolean).join(' · '),
+        href: p.node.href ?? url(`/strains/${p.id}/`),
+        parents: (parentMap.get(p.id) ?? []).map((id) => nodeById.get(id)?.name ?? id),
+        parentIds: parentMap.get(p.id) ?? [],
+        childIds: childIds(p.id),
+      },
+    ]),
+  ),
+  focus: focusId,
+};
+const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
+
+const svgLabel = `Lineage tree. ${nodes.length} entries, ${drawnEdges.length} ancestry links. Select a node to read its claim.`;
+---
+
+<figure class="lt" data-lineage-root>
+  <p class="lt-hint">Swipe the graph sideways for the whole pedigree →</p>
+  <div class="lt-canvas">
+    <svg
+      viewBox={`0 0 ${canvasW} ${canvasH}`}
+      class="lt-svg"
+      role="group"
+      aria-label={svgLabel}
+      style={`--lt-w:${canvasW}px`}
+    >
+      <defs>
+        <marker id="lt-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0 L6 3 L0 6 z" fill="var(--border-strong)"></path>
+        </marker>
+      </defs>
+
+      {columns.map((col, ci) => (
+        <text class="lt-col-label" x={PAD_X + ci * (NODE_W + GAP_X)} y={10} text-anchor="start">
+          {colLabel(ci)}
+        </text>
+      ))}
+
+      {drawnEdges.map((edge) => (
+        <path
+          class:list={['lt-edge', { 'lt-edge--thin': edge.dashed }]}
+          data-from={edge.from}
+          data-to={edge.to}
+          d={edge.d}
+          fill="none"
+        />
+      ))}
+
+      {placed.map((p) => (
+        <g
+          class:list={['lt-node', { 'is-focus': p.id === focusId }]}
+          data-node-id={p.id}
+          data-node-type={p.node.type}
+          role="button"
+          tabindex="0"
+          aria-label={`${p.node.name} — ${p.node.type}. ${statusLabel[(p.node.status ?? 'reported').toLowerCase()] ?? ''} lineage.`}
+          style={`--node-accent:${accent(p.node.type)}`}
+        >
+          <rect class="lt-box" x={p.x} y={p.y} width={NODE_W} height={NODE_H} rx="9" />
+          <rect class="lt-stripe" x={p.x} y={p.y + 7} width="3" height={NODE_H - 14} rx="1.5" />
+          <text class="lt-name" x={p.x + 14} y={p.y + (p.lines.length === 1 ? 22 : 18)}>
+            {p.lines.map((line, i) => (
+              <tspan x={p.x + 14} dy={i === 0 ? 0 : 14}>{line}</tspan>
+            ))}
+          </text>
+          <text class="lt-type" x={p.x + 14} y={p.y + NODE_H - 8}>
+            {p.node.type.replace('-dominant', '-dom')}
+            {(p.node.status ?? '').toLowerCase() === 'reported' || (p.node.status ?? '').toLowerCase() === 'disputed' ? ' · unverified' : ''}
+          </text>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <div class="lt-body">
+    <div class="lt-panel" data-lineage-panel aria-live="polite">
+      <div class="lt-panel-head">
+        <span class="lt-panel-name" data-panel-name>{focus.name}</span>
+        <span class="lt-badge" data-lineage-status={focus.status ?? 'reported'} data-panel-status>
+          {statusLabel[(focus.status ?? 'reported').toLowerCase()] ?? focus.status}
+        </span>
+      </div>
+      <p class="lt-panel-meta" data-panel-meta>
+        {[focus.era, focus.breederName?.toLowerCase().startsWith('landrace') ? '' : focus.breederName]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
+      <p class="lt-panel-region" data-panel-region>
+        {[focus.regionLabel, focus.country].filter(Boolean).join(' · ')}
+      </p>
+      <p class="lt-panel-summary" data-panel-summary>{focus.summary}</p>
+      <p class="lt-panel-parents" data-panel-parents>
+        {focusParents.length ? `Cross: ${focusParents.join(' × ')}` : 'No published parents — a root in this graph.'}
+      </p>
+      <a class="lt-panel-link" data-panel-link href={focus.href ?? url(`/strains/${focus.id}/`)}>
+        Open the full entry <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="lt-side">
+      {caption && <p class="lt-caption">{caption}</p>}
+      <ul class="lt-legend" aria-label="Edge legend">
+        <li><span class="lt-legend-line"></span>Documented or landrace</li>
+        <li><span class="lt-legend-line lt-legend-line--dashed"></span>Reported / disputed</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="lt-list">
+    <summary>Every entry in this graph ({nodes.length})</summary>
+    <ul>
+      {placed.map((p) => (
+        <li>
+          <a href={p.node.href ?? url(`/strains/${p.id}/`)}>{p.node.name}</a>
+          <span class="lt-list-meta">
+            {[p.node.type, statusLabel[(p.node.status ?? 'reported').toLowerCase()]].filter(Boolean).join(' · ')}
+          </span>
+          {p.node.summary && <p class="lt-list-summary">{p.node.summary}</p>}
+        </li>
+      ))}
+    </ul>
+  </details>
+
+  <script type="application/json" data-lineage-payload is:inline set:html={payloadJson}></script>
+</figure>
+
+<script>
+  type PayloadNode = {
+    id: string; name: string; type: string; era: string; breederName: string; status: string;
+    summary: string; region: string; href: string; parents: string[]; parentIds: string[]; childIds: string[];
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-lineage-root]').forEach((root) => {
+    const payloadEl = root.querySelector<HTMLScriptElement>('[data-lineage-payload]');
+    if (!payloadEl) return;
+    const payload = JSON.parse(payloadEl.textContent || '{}') as { nodes: Record<string, PayloadNode>; focus: string };
+    const data = payload.nodes;
+    const groups = Array.from(root.querySelectorAll<SVGGElement>('.lt-node'));
+    const edgeEls = Array.from(root.querySelectorAll<SVGPathElement>('.lt-edge'));
+    const panel = {
+      name: root.querySelector<HTMLElement>('[data-panel-name]'),
+      status: root.querySelector<HTMLElement>('[data-panel-status]'),
+      meta: root.querySelector<HTMLElement>('[data-panel-meta]'),
+      region: root.querySelector<HTMLElement>('[data-panel-region]'),
+      summary: root.querySelector<HTMLElement>('[data-panel-summary]'),
+      parents: root.querySelector<HTMLElement>('[data-panel-parents]'),
+      link: root.querySelector<HTMLAnchorElement>('[data-panel-link]'),
+    };
+
+    const select = (id: string) => {
+      const node = data[id];
+      if (!node) return;
+
+      const up = new Set<string>([id]);
+      const walkUp = (nid: string) => {
+        for (const p of data[nid]?.parentIds ?? []) {
+          if (up.has(p)) continue;
+          up.add(p);
+          walkUp(p);
+        }
+      };
+      walkUp(id);
+
+      const down = new Set<string>([id]);
+      const walkDown = (nid: string) => {
+        for (const c of data[nid]?.childIds ?? []) {
+          if (down.has(c)) continue;
+          down.add(c);
+          walkDown(c);
+        }
+      };
+      walkDown(id);
+
+      for (const g of groups) {
+        const nid = g.dataset.nodeId ?? '';
+        const inPath = up.has(nid) || down.has(nid);
+        g.classList.toggle('is-dim', !inPath);
+        g.classList.toggle('is-active', inPath && nid !== id);
+        g.classList.toggle('is-focus', nid === id);
+        g.setAttribute('aria-pressed', String(nid === id));
+      }
+      for (const e of edgeEls) {
+        const from = e.dataset.from ?? '';
+        const to = e.dataset.to ?? '';
+        e.classList.toggle('is-active', up.has(from) && (up.has(to) || down.has(to)));
+      }
+
+      if (panel.name) panel.name.textContent = node.name;
+      if (panel.status) {
+        panel.status.textContent = node.status;
+        panel.status.dataset.lineageStatus = node.status.toLowerCase();
+      }
+      if (panel.meta) panel.meta.textContent = [node.era, node.breederName].filter(Boolean).join(' · ');
+      if (panel.region) panel.region.textContent = node.region;
+      if (panel.summary) panel.summary.textContent = node.summary;
+      if (panel.parents) {
+        panel.parents.textContent = node.parents.length
+          ? `Cross: ${node.parents.join(' × ')}`
+          : 'No published parents — a root in this graph.';
+      }
+      if (panel.link) panel.link.href = node.href;
+
+      root.dispatchEvent(new CustomEvent('lineage:select', { detail: { id, node }, bubbles: true }));
+    };
+
+    groups.forEach((g) => {
+      const id = g.dataset.nodeId;
+      if (!id) return;
+      g.setAttribute('aria-pressed', String(id === payload.focus));
+      g.addEventListener('click', () => select(id));
+      g.addEventListener('keydown', (event) => {
+        const ev = event as KeyboardEvent;
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+          ev.preventDefault();
+          select(id);
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .lt {
+    margin: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, rgba(18, 24, 21, 0.9), rgba(11, 18, 16, 0.9));
+    overflow: hidden;
+  }
+
+  .lt-hint {
+    display: none;
+    margin: 0;
+    padding: 0.5rem 0.9rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .lt-canvas {
+    overflow-x: auto;
+    padding: 8px 4px 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  .lt-svg {
+    display: block;
+    width: 100%;
+    min-width: min(100%, var(--lt-w));
+    height: auto;
+  }
+
+  .lt-col-label {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    fill: var(--text-muted);
+  }
+
+  .lt-edge {
+    stroke: var(--border-strong);
+    stroke-width: 1.4;
+    transition: stroke 0.15s ease, opacity 0.15s ease;
+  }
+  .lt-edge--thin {
+    stroke-dasharray: 3 4;
+    opacity: 0.75;
+  }
+  .lt-edge.is-active {
+    stroke: var(--accent-hybrid);
+    opacity: 1;
+    stroke-width: 1.8;
+  }
+
+  .lt-node {
+    cursor: pointer;
+    outline: none;
+  }
+  .lt-box {
+    fill: var(--bg-surface);
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+    transition: fill 0.15s ease, stroke 0.15s ease;
+  }
+  .lt-stripe { fill: var(--node-accent); opacity: 0.65; }
+  .lt-name {
+    font-family: var(--font-sans);
+    font-size: 12.4px;
+    font-weight: 600;
+    fill: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  .lt-type {
+    font-family: var(--font-mono);
+    font-size: 8.6px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: var(--text-muted);
+  }
+
+  .lt-node:hover .lt-box { fill: var(--bg-elevated); stroke: var(--border-strong); }
+  .lt-node:focus-visible .lt-box {
+    stroke: var(--accent-hybrid);
+    stroke-width: 2;
+  }
+  .lt-node.is-focus .lt-box {
+    fill: rgba(52, 211, 153, 0.10);
+    stroke: var(--accent-hybrid);
+    stroke-width: 1.6;
+  }
+  .lt-node.is-active .lt-box { stroke: var(--border-strong); }
+  .lt-node.is-dim { opacity: 0.32; }
+
+  .lt-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1rem 1.15rem 1.2rem;
+    border-top: 1px solid var(--border-subtle);
+    background: rgba(7, 10, 15, 0.35);
+  }
+
+  .lt-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .lt-panel-name {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .lt-badge {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.14rem 0.42rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+  }
+  .lt-badge[data-lineage-status='documented'] { color: var(--accent-hybrid); border-color: rgba(52, 211, 153, 0.4); }
+  .lt-badge[data-lineage-status='landrace'] { color: var(--accent-landrace); border-color: rgba(125, 211, 252, 0.4); }
+  .lt-badge[data-lineage-status='disputed'],
+  .lt-badge[data-lineage-status='unknown'] { color: var(--accent-warn); border-color: rgba(248, 113, 113, 0.4); }
+
+  .lt-panel-meta,
+  .lt-panel-region {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin: 0.3rem 0 0;
+  }
+  .lt-panel-region { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.03em; }
+  .lt-panel-summary {
+    margin: 0.6rem 0 0.5rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .lt-panel-parents {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent-hybrid);
+  }
+  .lt-panel-link {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .lt-side { display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem; }
+  .lt-caption { margin: 0; font-size: 0.78rem; line-height: 1.5; color: var(--text-muted); }
+  .lt-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+  .lt-legend li { display: flex; align-items: center; gap: 0.45rem; }
+  .lt-legend-line { width: 22px; height: 0; border-top: 1.4px solid var(--border-strong); }
+  .lt-legend-line--dashed { border-top-style: dashed; }
+
+  .lt-list {
+    border-top: 1px solid var(--border-subtle);
+    padding: 0.7rem 1.15rem 0.9rem;
+    font-size: 0.82rem;
+  }
+  .lt-list summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .lt-list summary:hover { color: var(--accent-hybrid); }
+  .lt-list ul { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
+  .lt-list-meta {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-left: 0.5rem;
+  }
+  .lt-list-summary { margin: 0.15rem 0 0; color: var(--text-secondary); font-size: 0.8rem; line-height: 1.5; }
+
+  @media (max-width: 780px) {
+    .lt-body { grid-template-columns: 1fr; }
+    /* keep node labels readable and let the canvas scroll instead of shrinking to 4px text */
+    .lt-svg { min-width: 720px; }
+    .lt-hint { display: block; }
+  }
+</style>

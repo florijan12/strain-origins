@@ -1,0 +1,92 @@
+---
+// PhotoCredit — attribution badge for a grower photo or an illustration.
+// The archive publishes images only with a recorded permission, so provenance
+// travels with the image instead of being buried in a caption line.
+interface Props {
+  handle: string;
+  url?: string;
+  platform: string;
+  kind?: 'photo' | 'illustration';
+  permissionOnFile?: boolean;
+  license?: string;
+  size?: 'sm' | 'md';
+}
+
+const {
+  handle,
+  url,
+  platform,
+  kind = 'photo',
+  permissionOnFile = false,
+  license,
+  size = 'md',
+} = Astro.props;
+
+const label = handle.startsWith('@') ? handle : `@${handle}`;
+const verb = kind === 'illustration' ? 'Illustration by' : 'Photo by';
+---
+
+<span class:list={['pc', `pc--${size}`]} data-kind={kind}>
+  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
+    <circle cx="8" cy="5.4" r="2.6" fill="none" stroke="currentColor" stroke-width="1.1"></circle>
+    <path
+      d="M2.8 14c.5-2.8 2.6-4.4 5.2-4.4s4.7 1.6 5.2 4.4"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.1"
+      stroke-linecap="round"></path>
+  </svg>
+  <span class="pc-text">
+    {verb}
+    {url ? <a href={url} target="_blank" rel="noopener noreferrer nofollow">{label}</a> : <strong>{label}</strong>}
+  </span>
+  <span class="pc-dot" aria-hidden="true">·</span>
+  <span class="pc-platform">{platform}</span>
+  {permissionOnFile && <span class="pc-ok">Signature on file</span>}
+  {license && !permissionOnFile && <span class="pc-license">{license}</span>}
+</span>
+
+<style>
+  .pc {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    background: rgba(7, 10, 15, 0.6);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 0.22rem 0.6rem;
+    backdrop-filter: blur(6px);
+    line-height: 1.3;
+  }
+  .pc svg { color: var(--accent-hybrid); flex: none; }
+  .pc a,
+  .pc strong { color: var(--text-primary); text-decoration: none; font-weight: 600; }
+  .pc a:hover { color: var(--accent-hybrid); }
+  .pc-dot { color: var(--border-strong); }
+  .pc-platform {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+  .pc-ok {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-hybrid);
+    border-left: 1px solid var(--border-subtle);
+    padding-left: 0.4rem;
+  }
+  .pc-license {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    border-left: 1px solid var(--border-subtle);
+    padding-left: 0.4rem;
+  }
+  .pc--sm { font-size: 0.7rem; padding: 0.16rem 0.5rem; }
+  .pc--sm .pc-platform { font-size: 0.62rem; }
+</style>

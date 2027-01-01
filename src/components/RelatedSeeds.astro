@@ -1,0 +1,133 @@
+---
+/**
+ * RelatedSeeds — seed listings that share genetics or a terpene profile.
+ * Affiliate-aware: a listing with `affiliateUrl` is marked sponsored and the
+ * disclosure line changes accordingly. Nothing is silently monetised.
+ */
+export interface SeedListing {
+  name: string;
+  breederName: string;
+  cross: string;
+  seedType: string;
+  note: string;
+  listingUrl: string;
+  affiliateUrl?: string;
+  inStock?: boolean;
+}
+
+interface Props {
+  seeds: SeedListing[];
+  strainName: string;
+  disclosure?: string;
+}
+
+const { seeds, strainName, disclosure } = Astro.props;
+const hasAffiliate = seeds.some((s) => Boolean(s.affiliateUrl));
+const fallbackDisclosure = hasAffiliate
+  ? 'Some links below are affiliate links: this site may earn a commission at no extra cost to you. Affiliate status never affects what is listed or how it is described.'
+  : 'These are plain reference links to external strain pages and breeder listings — no affiliate tracking, no commission.';
+---
+
+<section class="seeds" aria-labelledby="seeds-heading">
+  <div class="seeds-head">
+    <h2 id="seeds-heading">Related seed lines</h2>
+    <p>
+      Releases that share {strainName} parent genetics, or that express a comparable terpene profile.
+      Regular seed releases are listed first because they can be worked further.
+    </p>
+  </div>
+
+  <div class="seeds-grid">
+    {seeds.map((seed) => {
+      const href = seed.affiliateUrl ?? seed.listingUrl;
+      const rel = seed.affiliateUrl ? 'sponsored nofollow noopener' : 'nofollow noopener';
+      return (
+        <article class="seed-card">
+          <div class="seed-top">
+            <h3>{seed.name}</h3>
+            <span class="seed-badge">{seed.seedType}</span>
+          </div>
+          <p class="seed-breeder">By {seed.breederName}</p>
+          <code class="seed-cross">{seed.cross}</code>
+          <p class="seed-note">{seed.note}</p>
+          <div class="seed-foot">
+            <a href={href} target="_blank" rel={rel} class="seed-cta">
+              {seed.affiliateUrl ? 'Check availability' : 'Reference listing'} <span aria-hidden="true">↗</span>
+            </a>
+            {seed.affiliateUrl && <span class="seed-sponsored">Affiliate</span>}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <p class="seeds-disclosure">{disclosure ?? fallbackDisclosure}</p>
+</section>
+
+<style>
+  .seeds { margin-top: 2.6rem; }
+  .seeds-head h2 { margin: 0 0 0.3rem; font-size: 1.3rem; }
+  .seeds-head p {
+    margin: 0 0 1.1rem;
+    max-width: 62ch;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+  }
+
+  .seeds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+    gap: 0.9rem;
+  }
+  .seed-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.05rem;
+  }
+  .seed-card:hover { border-color: var(--border-strong); }
+  .seed-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .seed-top h3 { margin: 0; font-size: 1rem; font-family: var(--font-sans); font-weight: 650; }
+  .seed-badge {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border-radius: 4px;
+    padding: 0.16rem 0.42rem;
+    white-space: nowrap;
+  }
+  .seed-breeder { margin: 0; font-size: 0.76rem; color: var(--text-muted); }
+  .seed-cross {
+    font-size: 0.72rem;
+    color: var(--accent-hybrid);
+    background: rgba(52, 211, 153, 0.07);
+    border-radius: 4px;
+    padding: 0.24rem 0.45rem;
+    align-self: flex-start;
+  }
+  .seed-note { margin: 0.1rem 0 0.7rem; font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); flex: 1; }
+  .seed-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .seed-cta { font-size: 0.8rem; font-weight: 600; text-decoration: none; }
+  .seed-sponsored {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 0.1rem 0.34rem;
+  }
+  .seeds-disclosure {
+    margin: 0.9rem 0 0;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    max-width: 78ch;
+  }
+</style>

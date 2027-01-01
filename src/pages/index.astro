@@ -1,16 +1,243 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StrainExplorer from '../components/StrainExplorer.astro';
+import LineageTree from '../components/LineageTree.astro';
+import { explorerItem } from '../lib/cards';
+import { canonicalFrom, url } from '../lib/paths';
+import { collectAncestors, strainMapOf, treeProps } from '../lib/lineage';
+
+const strains = await getCollection('strains');
+const origins = await getCollection('origins');
+const items = strains.map(explorerItem).sort((a, b) => a.name.localeCompare(b.name));
+
+const featured = [...origins].sort((a, b) => (a.data.publishedAt < b.data.publishedAt ? 1 : -1));
+const map = strainMapOf(strains);
+const featuredGraph = Object.fromEntries(collectAncestors('og-kush', map));
+const { nodes, edges } = treeProps(featuredGraph);
+
+const sourceCount = new Set(strains.flatMap((s) => s.data.sources.map((source) => source.url))).size;
+
+const canonical = canonicalFrom(Astro.url.pathname, Astro.site);
+
+const siteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Strain Origins',
+  url: canonical,
+  description:
+    'Sourced cannabis lineage research: genetic graphs, origin maps and provenance for the parents behind modern strains.',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${canonical}strains/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  title="Strain Origins — sourced cannabis lineage research"
+  description="Genetic graphs, origin maps and cited provenance for the parents behind modern cannabis strains. Every lineage claim is attributed to the record that makes it."
+  schema={siteSchema}
+>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="kicker">Lineage research</span>
+        <h1>Every strain is a <em>claim</em> about the past.</h1>
+        <p class="hero-dek">
+          Most pedigree charts are drawn from memory. This archive separates what a breeder published, what a
+          database repeats and what nobody can verify — then graphs it, so you can see the difference at a glance.
+        </p>
+        <div class="hero-actions">
+          <a href={url('/origins/history-of-og-kush/')} class="btn-primary">Start with OG Kush →</a>
+          <a href={url('/strains/')} class="btn-ghost">Browse the strain index</a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>Strains indexed</dt><dd>{strains.length}</dd></div>
+          <div><dt>Origin files</dt><dd>{origins.length}</dd></div>
+          <div><dt>Cited sources</dt><dd>{sourceCount}</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-graph">
+        <LineageTree
+          nodes={nodes}
+          edges={edges}
+          focusId="og-kush"
+          compact
+          caption="OG Kush and the parents two sources disagree about. Select a node to read its claim."
+        />
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="featured" aria-labelledby="featured-heading">
+      <div class="featured-head">
+        <h2 id="featured-heading">Featured origin files</h2>
+        <a href={url('/origins/')} class="featured-all">All origin files →</a>
+      </div>
+      <ul class="featured-grid">
+        {featured.map((entry) => (
+          <li class="featured-card">
+            <a href={url(`/origins/${entry.id}/`)} class="featured-link">
+              <span class="kicker">{entry.data.kicker ?? 'Origin file'}</span>
+              <h3>{entry.data.title}</h3>
+              <p>{entry.data.dek}</p>
+              <span class="featured-meta">
+                {entry.data.readingTimeMinutes} min read
+                {entry.data.strains.length > 0 && (
+                  <> · graphs: {entry.data.strains.length}</>
+                )}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <StrainExplorer
+      items={items}
+      heading="Strain explorer"
+      intro="Filter by lineage type, or search a terpene, breeder or effect. Every card links to a full entry with its provenance table."
+      idPrefix="home"
+    />
+
+    <section class="grade" aria-labelledby="grade-heading">
+      <h2 id="grade-heading">How lineage is graded here</h2>
+      <div class="grade-grid">
+        <article class="grade-card" data-status="documented">
+          <span class="grade-tag">Documented</span>
+          <h3>The breeder published the cross</h3>
+          <p>
+            Named parents, named direction (which one was the mother), and a breeder who will repeat it on the
+            record. Snow Lotus and Goji OG sit here.
+          </p>
+        </article>
+        <article class="grade-card" data-status="reported">
+          <span class="grade-tag">Reported</span>
+          <h3>Sources agree, the breeder is silent</h3>
+          <p>
+            A parentage repeated by databases, retailers and growers, with no published cross behind it. Drawn with
+            a dashed edge so it never reads as a certificate.
+          </p>
+        </article>
+        <article class="grade-card" data-status="disputed">
+          <span class="grade-tag">Disputed</span>
+          <h3>Two accounts contradict each other</h3>
+          <p>
+            OG Kush is the archetype: three pedigrees, one clone, no contemporaneous record. The conflict is
+            published rather than averaged away.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-heading">
+      <div>
+        <h2 id="cta-heading">Photographs are published with permission, or not at all.</h2>
+        <p>
+          The grower photo archive only holds images with a recorded permission and a credit on every image. Read
+          the policy, or submit a pheno with attribution.
+        </p>
+      </div>
+      <div class="cta-actions">
+        <a href={url('/policy/')} class="btn-ghost">Photo &amp; source policy</a>
+        <a href={url('/submit-photo/')} class="btn-primary">Submit a photo</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .hero { padding: 3rem 0 2.4rem; border-bottom: 1px solid var(--border-subtle); }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: 2.4rem;
+    align-items: start;
+  }
+  .hero-copy h1 {
+    font-size: clamp(2.3rem, 5vw, 3.4rem);
+    margin: 0.6rem 0 0.9rem;
+    max-width: 16ch;
+  }
+  .hero-copy h1 em { font-style: italic; color: var(--accent-hybrid); }
+  .hero-dek { max-width: 54ch; font-size: 1.02rem; line-height: 1.65; color: var(--text-secondary); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.4rem 0 1.8rem; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 1.8rem; margin: 0; }
+  .hero-stats div { display: flex; flex-direction: column; gap: 0.1rem; }
+  .hero-stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .hero-stats dd { margin: 0; font-family: var(--font-serif); font-size: 1.5rem; color: var(--text-primary); }
+
+  .hero-graph :global(.lt) { background: rgba(11, 18, 16, 0.7); }
+
+  .featured { margin-top: 2.8rem; }
+  .featured-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .featured-head h2 { margin: 0; font-size: 1.45rem; }
+  .featured-all { font-size: 0.82rem; text-decoration: none; }
+  .featured-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.9rem; }
+  .featured-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .featured-card:hover { border-color: var(--border-strong); }
+  .featured-link { display: block; padding: 1.15rem 1.2rem 1.25rem; text-decoration: none; color: inherit; }
+  .featured-link h3 { margin: 0.45rem 0 0.5rem; font-size: 1.22rem; color: var(--text-primary); }
+  .featured-link:hover h3 { color: var(--accent-hybrid); }
+  .featured-link p { margin: 0 0 0.8rem; font-size: 0.86rem; line-height: 1.55; color: var(--text-secondary); }
+  .featured-meta { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.05em; color: var(--text-muted); text-transform: uppercase; }
+
+  .grade { margin-top: 2.8rem; padding-top: 2.2rem; border-top: 1px solid var(--border-subtle); }
+  .grade h2 { margin: 0 0 1rem; font-size: 1.45rem; }
+  .grade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+  .grade-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.05rem 1.1rem; background: var(--bg-inset); }
+  .grade-tag {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .grade-card[data-status='documented'] .grade-tag { color: var(--accent-hybrid); }
+  .grade-card[data-status='disputed'] .grade-tag { color: #fca5a5; }
+  .grade-card h3 { margin: 0.4rem 0 0.45rem; font-size: 1rem; font-family: var(--font-sans); font-weight: 650; }
+  .grade-card p { margin: 0; font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); }
+
+  .cta {
+    margin-top: 2.8rem;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #101815 0%, #15241d 100%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+  }
+  .cta h2 { margin: 0 0 0.35rem; font-size: 1.2rem; }
+  .cta p { margin: 0; max-width: 60ch; font-size: 0.85rem; color: var(--text-secondary); }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero { padding-top: 2.2rem; }
+  }
+</style>

@@ -1,0 +1,98 @@
+{
+  "name": "Blockhead",
+  "aliases": [
+    "Block Head"
+  ],
+  "type": "indica-dominant",
+  "era": "Late 1990s — British Columbia",
+  "breederName": "Chimera (Chimera Seeds)",
+  "originRegion": {
+    "label": "British Columbia, Canada",
+    "country": "Canada",
+    "region": "British Columbia",
+    "lat": 49.2827,
+    "lon": -123.1207
+  },
+  "summary": "Blockhead is the squat, dense-flowered British Columbia indica that Bodhi used as the father of Snow Lotus. Structurally it is the opposite of Afgooey: short internodes, heavy colas, a wood-and-pepper profile rather than sweet hash. The pairing is why Snow Lotus finishes fast without collapsing into a pure Afghan.",
+  "lineageStatus": "reported",
+  "lineageNote": "Chimera described Blockhead as a Sweet Tooth-line selection. Full parentage is not published, so the node is treated as a root.",
+  "parents": [],
+  "parentEvidence": [],
+  "terpenes": [
+    {
+      "name": "Caryophyllene",
+      "pct": 0.34,
+      "aromaNote": "pepper, cedar",
+      "role": "dominant"
+    },
+    {
+      "name": "Myrcene",
+      "pct": 0.3,
+      "aromaNote": "herbal",
+      "role": "supporting"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.2,
+      "aromaNote": "pine",
+      "role": "supporting"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.14,
+      "aromaNote": "citrus",
+      "role": "trace"
+    },
+    {
+      "name": "Humulene",
+      "pct": 0.09,
+      "aromaNote": "hops",
+      "role": "trace"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.05,
+      "aromaNote": "floral",
+      "role": "trace"
+    }
+  ],
+  "effects": [
+    "Relaxed",
+    "Sleepy",
+    "Calm"
+  ],
+  "flavors": [
+    "Woody",
+    "Pepper",
+    "Pine",
+    "Sweet"
+  ],
+  "thc": {
+    "min": 16,
+    "max": 22
+  },
+  "floweringDays": {
+    "min": 56,
+    "max": 63
+  },
+  "difficulty": "easy",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Snow Lotus",
+      "breederName": "Bodhi Seeds",
+      "cross": "Afgooey × Blockhead",
+      "seedType": "Regular",
+      "note": "Where Blockhead's structure shows up in the modern catalogue.",
+      "listingUrl": "https://www.leafly.com/strains/snow-lotus"
+    }
+  ],
+  "faq": [],
+  "sources": [
+    {
+      "title": "Blockhead strain profile",
+      "url": "https://www.leafly.com/strains/blockhead",
+      "publisher": "Leafly"
+    }
+  ]
+}

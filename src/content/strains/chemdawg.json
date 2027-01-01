@@ -1,0 +1,108 @@
+{
+  "name": "Chemdawg '91",
+  "aliases": [
+    "Chemdog",
+    "Chem '91",
+    "Chem"
+  ],
+  "type": "hybrid",
+  "era": "1991 — bagseed, Northern California / Colorado oral history",
+  "breederName": "Unrecorded — named by the grower who popped the seed",
+  "originRegion": {
+    "label": "Lake Tahoe, California (oral history)",
+    "country": "United States",
+    "region": "California / Colorado",
+    "lat": 39.0968,
+    "lon": -120.0324,
+    "note": "The most-repeated version places the seed at a 1991 Grateful Dead show; the plant was later shared as cuttings."
+  },
+  "summary": "Chemdawg '91 is the most-cited ancestor in modern American cannabis and the least documented: a single bagseed, popped in 1991, whose cuttings travelled by clone rather than by seed. It is the parent the OG Kush story reaches for, the mother line behind Sour Diesel, and a chemical, diesel-and-pepper terpene reference in its own right.",
+  "lineageStatus": "unknown",
+  "lineageNote": "No verified parentage. Everything upstream of this node is oral history.",
+  "parents": [],
+  "parentEvidence": [],
+  "terpenes": [
+    {
+      "name": "Caryophyllene",
+      "pct": 0.45,
+      "aromaNote": "black pepper, diesel",
+      "role": "dominant"
+    },
+    {
+      "name": "Myrcene",
+      "pct": 0.4,
+      "aromaNote": "resin, herbal",
+      "role": "dominant"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.22,
+      "aromaNote": "sharp citrus",
+      "role": "supporting"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.16,
+      "aromaNote": "pine, solvent",
+      "role": "supporting"
+    },
+    {
+      "name": "Humulene",
+      "pct": 0.1,
+      "aromaNote": "hops",
+      "role": "trace"
+    },
+    {
+      "name": "Terpinolene",
+      "pct": 0.06,
+      "aromaNote": "petrol",
+      "role": "trace"
+    }
+  ],
+  "terpeneNote": "Caryophyllene-forward, which is why the 'chemical' descriptor follows this line into its hybrids.",
+  "effects": [
+    "Euphoric",
+    "Energetic",
+    "Talkative",
+    "Creative"
+  ],
+  "flavors": [
+    "Diesel",
+    "Pepper",
+    "Chemical",
+    "Pine"
+  ],
+  "thc": {
+    "min": 18,
+    "max": 26
+  },
+  "floweringDays": {
+    "min": 63,
+    "max": 70
+  },
+  "difficulty": "moderate",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "OG Kush",
+      "breederName": "Clone only — Florida / Los Angeles",
+      "cross": "Chemdawg × Hindu Kush (catalogue consensus)",
+      "seedType": "Clone only",
+      "note": "The most famous claim on the Chemdawg line, and the most contested.",
+      "listingUrl": "https://www.leafly.com/strains/og-kush"
+    }
+  ],
+  "faq": [],
+  "sources": [
+    {
+      "title": "Chemdawg strain profile",
+      "url": "https://www.leafly.com/strains/chemdawg",
+      "publisher": "Leafly"
+    },
+    {
+      "title": "OG Kush genetics: competing parent accounts and cuts",
+      "url": "https://ogkushstrain.net/genetics/",
+      "publisher": "ogkushstrain.net"
+    }
+  ]
+}

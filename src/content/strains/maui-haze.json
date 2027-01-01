@@ -1,0 +1,99 @@
+{
+  "name": "Maui Haze",
+  "aliases": [
+    "Maui Wowie Haze"
+  ],
+  "type": "sativa",
+  "era": "1970s–80s — Hawaii",
+  "breederName": "Unrecorded — Hawaiian heirloom line",
+  "originRegion": {
+    "label": "Maui, Hawaii",
+    "country": "United States",
+    "region": "Hawaii",
+    "lat": 20.7984,
+    "lon": -156.3319
+  },
+  "summary": "Maui Haze is the sativa counterweight in Afgooey: an heirloom Hawaiian line with a long, stretchy flower time and a bright, tropical-pine aroma. It is the reason Afgooey is not simply an Afghan indica, and the reason the Snow Lotus line kept some vigour after two generations of indica selection.",
+  "lineageStatus": "unknown",
+  "lineageNote": "An heirloom population with no published pedigree; the 'Haze' descriptor is a family resemblance, not a documented cross.",
+  "parents": [],
+  "parentEvidence": [],
+  "terpenes": [
+    {
+      "name": "Terpinolene",
+      "pct": 0.34,
+      "aromaNote": "tropical, floral",
+      "role": "dominant"
+    },
+    {
+      "name": "Myrcene",
+      "pct": 0.29,
+      "aromaNote": "mango, resin",
+      "role": "supporting"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.24,
+      "aromaNote": "pine",
+      "role": "supporting"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.21,
+      "aromaNote": "citrus",
+      "role": "supporting"
+    },
+    {
+      "name": "Caryophyllene",
+      "pct": 0.11,
+      "aromaNote": "pepper",
+      "role": "trace"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.06,
+      "aromaNote": "floral",
+      "role": "trace"
+    }
+  ],
+  "effects": [
+    "Energetic",
+    "Happy",
+    "Uplifted",
+    "Talkative"
+  ],
+  "flavors": [
+    "Tropical",
+    "Pine",
+    "Citrus",
+    "Sweet"
+  ],
+  "thc": {
+    "min": 16,
+    "max": 22
+  },
+  "floweringDays": {
+    "min": 70,
+    "max": 84
+  },
+  "difficulty": "advanced",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Afgooey",
+      "breederName": "California clone line",
+      "cross": "Afghani #1 × Maui Haze",
+      "seedType": "Clone / S1",
+      "note": "Where this Hawaiian line met Afghan hash stock.",
+      "listingUrl": "https://www.leafly.com/strains/afgooey"
+    }
+  ],
+  "faq": [],
+  "sources": [
+    {
+      "title": "Maui Wowie strain profile (closest documented relative)",
+      "url": "https://www.leafly.com/strains/maui-waui",
+      "publisher": "Leafly"
+    }
+  ]
+}

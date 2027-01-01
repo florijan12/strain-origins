@@ -1,0 +1,222 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { canonicalFrom } from '../lib/paths';
+
+// Configure this before publishing. Everything else on the page is static.
+const CONTACT_EMAIL = 'photos@strainorigins.example';
+
+const strains = await getCollection('strains');
+const names = strains.map((s) => s.data.name).sort((a, b) => a.localeCompare(b));
+const preselected = Astro.url.searchParams.get('strain') ?? '';
+const canonical = canonicalFrom(Astro.url.pathname, Astro.site);
+const noindex = CONTACT_EMAIL.endsWith('.example');
+---
+
+<BaseLayout
+  title="Submit a credited grower photo | Strain Origins"
+  description="How to submit a phenotype photo with a recorded permission and a visible credit. No image is published without written consent."
+  canonical={canonical}
+  noindex={noindex}
+>
+  <div class="sp">
+    <header class="sp-head">
+      <span class="kicker">Photo archive</span>
+      <h1>Submit a photo, keep the credit</h1>
+      <p>
+        The archive publishes grower photos with a visible credit and a recorded permission. Fill this in, and the
+        form builds an email you can send — nothing is uploaded to this page.
+      </p>
+    </header>
+
+    <ol class="sp-rules">
+      <li><strong>You took the photo.</strong> If someone else did, send their handle instead of claiming it.</li>
+      <li><strong>You grant editorial use.</strong> One-time, non-exclusive, credited on the page and in the image caption.</li>
+      <li><strong>Nothing is inferred.</strong> The strain name on your submission is what the page will say, with a note that it came from you.</li>
+      <li><strong>No permission, no publication.</strong> We confirm in writing before anything goes live.</li>
+    </ol>
+
+    <form class="sp-form" data-submit-form data-email={CONTACT_EMAIL}>
+      <div class="sp-row">
+        <label>
+          <span>Your handle</span>
+          <input name="handle" required placeholder="@grower" autocomplete="off" />
+        </label>
+        <label>
+          <span>Platform</span>
+          <select name="platform" required>
+            <option>Overgrow</option>
+            <option>ICMag</option>
+            <option>Reddit</option>
+            <option>Instagram</option>
+            <option>GrowDiaries</option>
+            <option>Other</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="sp-row">
+        <label>
+          <span>Strain</span>
+          <select name="strain" required>
+            <option value="">Choose an entry…</option>
+            {names.map((name) => (
+              <option value={name} selected={name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === preselected}>{name}</option>
+            ))}
+            <option value="Not listed yet">Not listed yet</option>
+          </select>
+        </label>
+        <label>
+          <span>Grow log / photo link</span>
+          <input name="link" type="url" required placeholder="https://…" autocomplete="off" />
+        </label>
+      </div>
+
+      <label class="sp-block">
+        <span>What the plant is (medium, week, phenotype notes — optional)</span>
+        <textarea name="notes" rows="3" placeholder="e.g. F2 from seed, coco, day 52 of flower, berry-leaning pheno"></textarea>
+      </label>
+
+      <label class="sp-check">
+        <input type="checkbox" name="permission" required />
+        <span>
+          I took this photo and I give Strain Origins permission to publish it with the credit above. I can withdraw
+          permission later and the image will be removed.
+        </span>
+      </label>
+
+      <div class="sp-actions">
+        <button type="submit" class="btn-primary">Build the submission email</button>
+        <button type="button" class="btn-ghost" data-copy disabled>Copy as text</button>
+        <span class="sp-status" data-status role="status"></span>
+      </div>
+
+      <output class="sp-output" data-output hidden></output>
+    </form>
+
+    <p class="sp-note">
+      Strains already in the archive: {names.length}. Missing a parent line? Send the source and it can be added to the
+      provenance table.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-submit-form]');
+  if (form) {
+    const output = form.querySelector<HTMLOutputElement>('[data-output]');
+    const status = form.querySelector<HTMLElement>('[data-status]');
+    const copyBtn = form.querySelector<HTMLButtonElement>('[data-copy]');
+    const email = form.dataset.email ?? '';
+
+    const buildText = () => {
+      const data = new FormData(form);
+      const get = (key: string) => String(data.get(key) ?? '').trim();
+      return [
+        `Grower photo submission`,
+        ``,
+        `Handle: ${get('handle')}`,
+        `Platform: ${get('platform')}`,
+        `Strain: ${get('strain')}`,
+        `Photo / grow log: ${get('link')}`,
+        get('notes') ? `Notes: ${get('notes')}` : null,
+        ``,
+        `Permission: granted for credited editorial use on Strain Origins (taken by the submitter).`,
+      ]
+        .filter((line): line is string => line !== null)
+        .join('\n');
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = buildText();
+      if (!output) return;
+      output.hidden = false;
+      output.textContent = text;
+      if (copyBtn) copyBtn.disabled = false;
+
+      const subject = encodeURIComponent('Grower photo submission');
+      const body = encodeURIComponent(text);
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+      if (status) status.textContent = `Opening your email app — send to ${email}`;
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const text = buildText();
+      try {
+        await navigator.clipboard.writeText(text);
+        if (status) status.textContent = 'Copied to clipboard.';
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+        if (status) status.textContent = 'Copied to clipboard.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .sp { max-width: 780px; margin: 0 auto; padding: 2.2rem 20px 3rem; }
+  .sp-head { margin-bottom: 1.4rem; }
+  .sp-head h1 { margin: 0.45rem 0 0.7rem; font-size: clamp(1.9rem, 3.6vw, 2.5rem); }
+  .sp-head p { margin: 0; color: var(--text-secondary); font-size: 0.96rem; line-height: 1.65; }
+
+  .sp-rules { margin: 0 0 1.8rem; padding-left: 1.15rem; color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6; }
+  .sp-rules li { margin-bottom: 0.45rem; }
+  .sp-rules strong { color: var(--text-primary); }
+
+  .sp-form {
+    display: grid;
+    gap: 0.85rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.2rem 1.25rem 1.35rem;
+  }
+  .sp-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; }
+  label { display: grid; gap: 0.3rem; font-size: 0.78rem; color: var(--text-secondary); }
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.6rem;
+    width: 100%;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus { outline: none; border-color: var(--accent-hybrid); }
+  textarea { resize: vertical; }
+  .sp-check { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); }
+  .sp-check input { width: auto; margin-top: 0.2rem; accent-color: #34d399; }
+  .sp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.3rem; }
+  .sp-actions button { cursor: pointer; font-family: inherit; }
+  .sp-actions .btn-primary,
+  .sp-actions .btn-ghost { border: 0; }
+  .sp-actions .btn-ghost { border: 1px solid var(--border-strong); background: transparent; }
+  .sp-actions .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+  .sp-status { font-size: 0.76rem; color: var(--accent-hybrid); }
+  .sp-output {
+    margin: 0;
+    padding: 0.85rem 0.95rem;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+  }
+  .sp-note { margin: 1.2rem 0 0; font-size: 0.8rem; color: var(--text-muted); }
+</style>

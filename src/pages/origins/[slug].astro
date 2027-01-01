@@ -1,0 +1,241 @@
+---
+/**
+ * /origins/<slug>/ — one route per MDX file in src/content/origins/.
+ * The article body is rendered by MDX, and every strain listed in the
+ * frontmatter gets its resolved ancestry graph embedded below the prose.
+ */
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StrainAtlas from '../../components/StrainAtlas.astro';
+import { canonicalFrom, url } from '../../lib/paths';
+import { collectAncestors, strainMapOf } from '../../lib/lineage';
+import type { SubgraphEntry } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const strains = await getCollection('strains');
+  const map = strainMapOf(strains);
+  const origins = await getCollection('origins');
+
+  return origins.map((entry) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      trees: entry.data.strains
+        .filter((id) => map.has(id))
+        .map((id) => ({
+          id,
+          name: map.get(id)!.data.name,
+          subgraph: Object.fromEntries(collectAncestors(id, map)),
+        })),
+    },
+  }));
+}
+
+interface TreeData {
+  id: string;
+  name: string;
+  subgraph: Record<string, SubgraphEntry>;
+}
+
+const { entry, trees } = Astro.props as { entry: CollectionEntry<'origins'>; trees: TreeData[] };
+const { data } = entry;
+const { Content } = await render(entry);
+
+const canonical = canonicalFrom(Astro.url.pathname, Astro.site);
+const fmt = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+const pageTitle = `${data.title} | Strain Origins`;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: data.title,
+  description: data.description,
+  url: canonical,
+  mainEntityOfPage: canonical,
+  datePublished: data.publishedAt,
+  ...(data.updatedAt ? { dateModified: data.updatedAt } : {}),
+  author: { '@type': 'Organization', name: data.author },
+  publisher: { '@type': 'Organization', name: 'Strain Origins' },
+  ...(data.heroImage ? { image: new URL(data.heroImage, Astro.site).href } : {}),
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalFrom('/', Astro.site) },
+    { '@type': 'ListItem', position: 2, name: 'Origins', item: canonicalFrom(url('/origins/'), Astro.site) },
+    { '@type': 'ListItem', position: 3, name: data.title, item: canonical },
+  ],
+};
+
+const referenced = [...new Map(trees.flatMap((tree) => Object.values(tree.subgraph)).map((n) => [n.id, n])).values()];
+---
+
+<BaseLayout title={pageTitle} description={data.description} canonical={canonical} schema={[articleSchema, breadcrumbJsonLd]}>
+  <article class="or-page">
+    <nav class="or-breadcrumbs" aria-label="Breadcrumb">
+      <a href={url('/')}>Home</a>
+      <span aria-hidden="true">/</span>
+      <a href={url('/origins/')}>Origins</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{data.kicker ?? 'Article'}</span>
+    </nav>
+
+    <header class="or-head">
+      {data.kicker && <span class="kicker">{data.kicker}</span>}
+      <h1>{data.title}</h1>
+      <p class="or-dek">{data.dek}</p>
+      <div class="or-meta">
+        <span>{data.author}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={data.publishedAt}>{fmt(data.publishedAt)}</time>
+        {data.updatedAt && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>updated <time datetime={data.updatedAt}>{fmt(data.updatedAt)}</time></span>
+          </>
+        )}
+        <span aria-hidden="true">·</span>
+        <span>{data.readingTimeMinutes} min read</span>
+      </div>
+      {data.topics.length > 0 && (
+        <ul class="or-topics">
+          {data.topics.map((topic) => <li class="chip">{topic}</li>)}
+        </ul>
+      )}
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {trees.map((tree) => (
+      <section class="or-tree" aria-labelledby={`tree-${tree.id}`}>
+        <div class="or-tree-head">
+          <span class="kicker">Embedded graph</span>
+          <h2 id={`tree-${tree.id}`}>{tree.name} — full ancestry</h2>
+        </div>
+        <StrainAtlas
+          initialStrainId={tree.id}
+          subgraph={tree.subgraph}
+          caption="Columns are generations. Dashed edges are parentage a source asserts but a breeder has not published."
+        />
+      </section>
+    ))}
+
+    {data.sources.length > 0 && (
+      <section class="or-sources" aria-labelledby="sources-heading">
+        <h2 id="sources-heading">Sources</h2>
+        <ol>
+          {data.sources.map((source) => (
+            <li>
+              <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+              {source.publisher && <span class="or-source-pub"> — {source.publisher}</span>}
+              {source.note && <span class="or-source-note">{source.note}</span>}
+            </li>
+          ))}
+        </ol>
+        <p class="or-source-note">
+          Lineage claims are attributed to the record that makes them. Where accounts conflict, the conflict is
+          published rather than resolved by preference.
+        </p>
+      </section>
+    )}
+
+    {referenced.length > 0 && (
+      <section class="or-refs" aria-labelledby="refs-heading">
+        <h2 id="refs-heading">Strain entries referenced</h2>
+        <ul>
+          {referenced.map((node) => (
+            <li>
+              <a href={url(`/strains/${node.id}/`)}>{node.name}</a>
+              <span class="or-ref-meta">{node.type}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .or-page { max-width: var(--w-page); margin: 0 auto; padding: 1.4rem 20px 3rem; }
+
+  .or-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 1.6rem;
+  }
+  .or-breadcrumbs a { color: var(--text-secondary); text-decoration: none; }
+  .or-breadcrumbs a:hover { color: var(--accent-hybrid); }
+
+  .or-head { max-width: 46rem; margin-bottom: 2rem; }
+  .or-head h1 { font-size: clamp(2rem, 4.4vw, 3rem); margin: 0.5rem 0 0.6rem; }
+  .or-dek {
+    font-family: var(--font-serif);
+    font-size: 1.16rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin: 0 0 1rem;
+  }
+  .or-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    margin-bottom: 0.9rem;
+  }
+  .or-topics { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; }
+  .or-topics .chip { font-size: 0.7rem; }
+
+  .prose { max-width: var(--w-prose); }
+
+  .or-tree { margin: 2.6rem 0 0; }
+  .or-tree-head { margin-bottom: 0.8rem; }
+  .or-tree-head h2 { margin: 0.2rem 0 0; font-size: 1.4rem; }
+
+  .or-sources,
+  .or-refs { margin-top: 3rem; max-width: var(--w-prose); }
+  .or-sources h2,
+  .or-refs h2 {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.7rem;
+  }
+  .or-sources ol { margin: 0; padding-left: 1.2rem; font-size: 0.84rem; color: var(--text-secondary); }
+  .or-sources li { margin-bottom: 0.45rem; }
+  .or-source-pub { color: var(--text-muted); }
+  .or-source-note { display: block; color: var(--text-muted); font-size: 0.76rem; margin-top: 0.1rem; }
+
+  .or-refs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .or-refs li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    border-radius: 999px;
+    padding: 0.24rem 0.7rem;
+    font-size: 0.8rem;
+  }
+  .or-refs a { text-decoration: none; }
+  .or-ref-meta { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+</style>

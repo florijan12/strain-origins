@@ -1,0 +1,115 @@
+{
+  "name": "Nepali OG",
+  "aliases": [
+    "Nepali OG Kush"
+  ],
+  "type": "hybrid",
+  "era": "2010s — Bodhi Seeds working line",
+  "breederName": "Bodhi Seeds",
+  "breeder": "bodhi-seeds",
+  "originRegion": {
+    "label": "Nepal × the OG line",
+    "country": "Nepal / United States",
+    "region": "Himalayan foothills",
+    "lat": 27.7172,
+    "lon": 85.324,
+    "note": "A worked line: Himalayan genetics brought into the OG family inside a California breeding programme."
+  },
+  "summary": "Nepali OG is Bodhi Seeds' bridge between the Himalayan genepool and the American Kush family — the parent that gives Goji OG its height, its berry-and-incense top notes and its longer finish. Bodhi has never published a full pedigree for it, so it is best read as a working line rather than a named cross.",
+  "lineageStatus": "reported",
+  "lineageNote": "Community accounts describe Nepali OG as an OG Kush cross worked toward a Nepali highland selection. The breeder has not published the exact cross; the edge to OG Kush below is the reported reading, not a document.",
+  "parents": [
+    "og-kush"
+  ],
+  "parentEvidence": [
+    {
+      "parent": "og-kush",
+      "claim": "Nepali OG is consistently described as an OG Kush cross carrying Himalayan sativa influence; the precise Nepali parent is unnamed in public sources.",
+      "source": "SeedFinder / grower reports"
+    }
+  ],
+  "terpenes": [
+    {
+      "name": "Myrcene",
+      "pct": 0.46,
+      "aromaNote": "ripe berry, resin",
+      "role": "dominant"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.38,
+      "aromaNote": "sweet citrus",
+      "role": "dominant"
+    },
+    {
+      "name": "Caryophyllene",
+      "pct": 0.24,
+      "aromaNote": "pepper",
+      "role": "supporting"
+    },
+    {
+      "name": "Terpinolene",
+      "pct": 0.2,
+      "aromaNote": "incense, floral",
+      "role": "supporting"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.11,
+      "aromaNote": "pine",
+      "role": "trace"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.08,
+      "aromaNote": "lavender",
+      "role": "trace"
+    }
+  ],
+  "terpeneNote": "Terpinolene at this level is unusual for the Kush family and is the clearest Himalayan signature in the Goji line.",
+  "effects": [
+    "Uplifted",
+    "Creative",
+    "Euphoric",
+    "Focused"
+  ],
+  "flavors": [
+    "Berry",
+    "Incense",
+    "Citrus",
+    "Herbal"
+  ],
+  "thc": {
+    "min": 18,
+    "max": 24
+  },
+  "floweringDays": {
+    "min": 63,
+    "max": 70
+  },
+  "difficulty": "moderate",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "Goji OG",
+      "breederName": "Bodhi Seeds",
+      "cross": "Nepali OG × Snow Lotus",
+      "seedType": "Regular",
+      "note": "The release that made Nepali OG a name outside Bodhi's own garden.",
+      "listingUrl": "https://en.seedfinder.eu/strain-info/Goji_OG/Bodhi_Seeds/"
+    }
+  ],
+  "faq": [],
+  "sources": [
+    {
+      "title": "Goji OG — Bodhi Seeds",
+      "url": "https://en.seedfinder.eu/strain-info/Goji_OG/Bodhi_Seeds/",
+      "publisher": "SeedFinder"
+    },
+    {
+      "title": "Goji OG strain profile",
+      "url": "https://www.leafly.com/strains/goji-og",
+      "publisher": "Leafly"
+    }
+  ]
+}

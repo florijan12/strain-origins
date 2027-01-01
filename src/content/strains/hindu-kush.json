@@ -1,0 +1,115 @@
+{
+  "name": "Hindu Kush",
+  "aliases": [
+    "Kush",
+    "Afghan Kush (related population)"
+  ],
+  "type": "landrace",
+  "era": "Pre-1900 landrace — Hindu Kush range",
+  "breederName": "Landrace — open-pollinated mountain population",
+  "originRegion": {
+    "label": "Hindu Kush range",
+    "country": "Afghanistan / Pakistan",
+    "region": "Hindu Kush mountains",
+    "lat": 35.0,
+    "lon": 71.0,
+    "note": "A mountain range, not a field: populations from Chitral to Nuristan differ in flowering time and resin character."
+  },
+  "summary": "Hindu Kush is the landrace that gave the Kush family its name: a short, broad-leafed, cold-hardy mountain population selected for resin and hash production for centuries. Its value to a breeder is structural — early flowering, dense flowers and a myrcene-heavy profile that shortens anything it is crossed to.",
+  "lineageStatus": "landrace",
+  "lineageNote": "A landrace population rather than a cross. 'Parents' do not exist in the breeder sense.",
+  "parents": [],
+  "parentEvidence": [],
+  "terpenes": [
+    {
+      "name": "Myrcene",
+      "pct": 0.7,
+      "aromaNote": "hash, earth, ripe fruit",
+      "role": "dominant"
+    },
+    {
+      "name": "Caryophyllene",
+      "pct": 0.3,
+      "aromaNote": "pepper, spice",
+      "role": "supporting"
+    },
+    {
+      "name": "α-Pinene",
+      "pct": 0.22,
+      "aromaNote": "pine, mountain air",
+      "role": "supporting"
+    },
+    {
+      "name": "Limonene",
+      "pct": 0.13,
+      "aromaNote": "citrus",
+      "role": "trace"
+    },
+    {
+      "name": "Humulene",
+      "pct": 0.08,
+      "aromaNote": "hops",
+      "role": "trace"
+    },
+    {
+      "name": "Linalool",
+      "pct": 0.05,
+      "aromaNote": "floral",
+      "role": "trace"
+    }
+  ],
+  "terpeneNote": "Myrcene-dominant by a wide margin, which is the aromatic signature it passes to most Kush hybrids.",
+  "effects": [
+    "Relaxed",
+    "Sleepy",
+    "Calm",
+    "Hungry"
+  ],
+  "flavors": [
+    "Earthy",
+    "Hash",
+    "Sweet",
+    "Pine"
+  ],
+  "thc": {
+    "min": 15,
+    "max": 21
+  },
+  "floweringDays": {
+    "min": 45,
+    "max": 56
+  },
+  "difficulty": "easy",
+  "photos": [],
+  "relatedSeeds": [
+    {
+      "name": "OG Kush",
+      "breederName": "Clone only — Florida / Los Angeles",
+      "cross": "Chemdawg × Hindu Kush (catalogue consensus)",
+      "seedType": "Clone only",
+      "note": "Where most growers first meet the Kush half of this range.",
+      "listingUrl": "https://www.leafly.com/strains/og-kush"
+    },
+    {
+      "name": "Afghani",
+      "breederName": "Landrace — Afghan selection",
+      "cross": "Open-pollinated landrace selection",
+      "seedType": "Regular",
+      "note": "Neighbouring population; the hash-plant parent in the Afgooey line.",
+      "listingUrl": "https://www.leafly.com/strains/afghani"
+    }
+  ],
+  "faq": [],
+  "sources": [
+    {
+      "title": "Hindu Kush strain profile",
+      "url": "https://www.leafly.com/strains/hindu-kush",
+      "publisher": "Leafly"
+    },
+    {
+      "title": "OG Kush genetics: competing parent accounts and cuts",
+      "url": "https://ogkushstrain.net/genetics/",
+      "publisher": "ogkushstrain.net"
+    }
+  ]
+}
