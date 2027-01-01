@@ -16,6 +16,7 @@ import json
 import math
 import os
 import re
+import struct
 import subprocess
 import sys
 
@@ -277,6 +278,54 @@ def mark_leaf(scale, tx, ty, mode, colour):
     return f'<g transform="translate({tx:.2f} {ty:.2f}) scale({scale})">{body}</g>'
 
 
+
+def _png_sizes(svg_path, sizes, out_dir):
+    """Render one SVG to PNGs at the given sizes and return {size: bytes}."""
+    os.makedirs(out_dir, exist_ok=True)
+    script = os.path.join(out_dir, "_sizes.mjs")
+    with open(script, "w", encoding="utf-8") as fh:
+        fh.write(
+            "import sharp from 'sharp';\n"
+            "import { writeFileSync } from 'node:fs';\n"
+            "const [file, dir, sizes] = process.argv.slice(2);\n"
+            "for (const size of sizes.split(',')) {\n"
+            "  const buf = await sharp(file, { density: 512 }).resize(Number(size), Number(size)).png().toBuffer();\n"
+            "  writeFileSync(`${dir}/${size}.png`, buf);\n"
+            "}\n"
+        )
+    subprocess.run(
+        ["node", script, svg_path.replace(os.sep, "/"), out_dir.replace(os.sep, "/"),
+         ",".join(str(s) for s in sizes)],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    os.remove(script)
+    return {size: open(os.path.join(out_dir, f"{size}.png"), "rb").read() for size in sizes}
+
+
+def write_ico(svg_path, out_path, sizes=(16, 32, 48), work=None):
+    """Assemble a multi-size .ico whose entries are PNG payloads (fine for every
+    browser since IE11). Browsers request /favicon.ico whether or not the page
+    links it, so leaving the framework default there ships someone else's logo."""
+    work = work or os.path.join(ROOT, "design", "preview", "_ico")
+    pngs = _png_sizes(svg_path, sizes, work)
+    count = len(sizes)
+    header = struct.pack("<HHH", 0, 1, count)
+    offset = 6 + 16 * count
+    entries, blobs = b"", b""
+    for size in sizes:
+        data = pngs[size]
+        entries += struct.pack("<BBBBHHII", size if size < 256 else 0, size if size < 256 else 0,
+                               0, 0, 1, 32, len(data), offset)
+        blobs += data
+        offset += len(data)
+    with open(out_path, "wb") as fh:
+        fh.write(header + entries + blobs)
+    for size in sizes:
+        os.remove(os.path.join(work, f"{size}.png"))
+    os.rmdir(work)
+    return len(header + entries + blobs)
+
+
 # ---------------------------------------------------------------- output
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -370,7 +419,9 @@ def main():
     #   tab icon  — jade plate, mark knocked out, walnut handle kept (reads at 16px)
     #   header    — the same lens on transparent, walnut handle + brass ferrule
     favicon = lens_body(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True, leaf_scale=0.52)
-    write(os.path.join(ROOT, "public", "favicon.svg"), svg(favicon) + "\n")
+    favicon_path = write(os.path.join(ROOT, "public", "favicon.svg"), svg(favicon) + "\n")
+    ico_bytes = write_ico(favicon_path, os.path.join(ROOT, "public", "favicon.ico"), (16, 32, 48))
+    print(f"favicon.svg + favicon.ico ({ico_bytes} bytes, 16/32/48)")
     for name, kwargs in (
         ("lens-plate", dict(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True, leaf_scale=0.52)),
         ("lens-header", dict(angle=42, leaf_scale=0.52)),
