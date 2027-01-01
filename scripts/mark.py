@@ -437,7 +437,7 @@ def main():
         f'  class?: string;\n'
         f'}}\n\n'
         f'const {{ size = 26, class: className = \'\' }} = Astro.props;\n'
-        const body = `{lens_body(angle=42, leaf_scale=0.45)}`;
+        f'const body = `{lens_body(angle=42, leaf_scale=0.45)}`;\n'
         f'---\n\n'
         f'<svg\n'
         f'  xmlns="http://www.w3.org/2000/svg"\n'
