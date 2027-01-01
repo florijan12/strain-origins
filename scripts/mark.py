@@ -416,11 +416,11 @@ def main():
     # shipped: a lens holding the leaf, wooden handle.
     #   tab icon  — jade plate, mark knocked out, walnut handle kept (reads at 16px)
     #   header    — the same lens on transparent, walnut handle + brass ferrule
-    favicon = lens_body(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True)
+    favicon = lens_body(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True, leaf_scale=0.45)
     write(os.path.join(ROOT, "public", "favicon.svg"), svg(favicon) + "\n")
     for name, kwargs in (
-        ("lens-plate", dict(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True)),
-        ("lens-header", dict(angle=42)),
+        ("lens-plate", dict(angle=42, plate=JADE, knockout=False, grain=True, ferrule=True, leaf_scale=0.45)),
+        ("lens-header", dict(angle=42, leaf_scale=0.45)),
         ("lens-quiet", dict(angle=45, ring=2.6, inner=None)),
         ("lens-ticks", dict(angle=42, rim_ticks=12, inner=None)),
         ("lens-knockout", dict(angle=42, plate=JADE)),
@@ -437,7 +437,7 @@ def main():
         f'  class?: string;\n'
         f'}}\n\n'
         f'const {{ size = 26, class: className = \'\' }} = Astro.props;\n'
-        f'const body = `{lens_body(angle=42)}`;\n'
+        const body = `{lens_body(angle=42, leaf_scale=0.45)}`;
         f'---\n\n'
         f'<svg\n'
         f'  xmlns="http://www.w3.org/2000/svg"\n'
