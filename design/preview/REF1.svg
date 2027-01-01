@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><rect width="120" height="120" fill="#121815"/>
+        <circle cx="60" cy="60" r="52" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 4" />
+        <circle cx="60" cy="60" r="44" stroke="#24312b" stroke-width="1.5" />
+        <path d="M60 4V14M60 106V116M4 60H14M106 60H116" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" />
+        <path d="M60 76C68 76 74 70 74 62C74 52 65 45 55 46C43 47 36 58 38 70C40 84 53 92 67 89" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" opacity="0.55" />
+        <path d="M60 22C60 22 53 41 60 62C67 41 60 22 60 22Z" fill="#34d399" />
+        <path d="M60 62C48 47 32 41 32 41C32 41 38 56 60 62Z" fill="#34d399" opacity="0.9" />
+        <path d="M60 62C72 47 88 41 88 41C88 41 82 56 60 62Z" fill="#34d399" opacity="0.9" />
+        <path d="M60 64C45 61 28 67 28 67C28 67 42 74 60 64Z" fill="#34d399" opacity="0.75" />
+        <path d="M60 64C75 61 92 67 92 67C92 67 78 74 60 64Z" fill="#34d399" opacity="0.75" />
+        <path d="M60 66C51 70 43 79 43 79C43 79 53 77 60 66Z" fill="#34d399" opacity="0.6" />
+        <path d="M60 66C69 70 77 79 77 79C77 79 67 77 60 66Z" fill="#34d399" opacity="0.6" />
+        <path d="M60 62V94" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
